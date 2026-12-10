@@ -833,6 +833,7 @@
       if (ui.resultsShown !== game.turn) { ui.resultsShown = game.turn; S.play('drumroll'); setTimeout(() => S.play('stamp'), 900); }
     } else if (p.bot) main = boardView(p, i, true);
     else main = renderTogetherPhase(p, i);
+    if (use3d() && !main.includes('board-slot')) main = '<div class="board-slot stage-slot"></div>' + main;
     ui.keepScroll = ui.tLastKey === key; ui.tLastKey = key;
     renderShell(statusStrip(i) + main);
     attachBoard();
@@ -926,19 +927,38 @@
   }
 
   // ----- the 3D board -----
+  // Stage3D (three.js tabletop) when WebGL and the three.js module are available; the CSS board otherwise.
+  function use3d() { if (ui.use3d == null && window.THREE && window.Stage3D) ui.use3d = Stage3D.supported(); return !!ui.use3d; }
   function boardFor() {
-    if (!ui.board || ui.boardGame !== game) { ui.board = Board3D.create(game, { onPick: (id, el) => A.tvisit({ id }, el), tip: tipHtml }); ui.boardGame = game; }
+    if (!ui.board || ui.boardGame !== game) {
+      if (ui.board && ui.board.dispose) ui.board.dispose();
+      const opts = { onPick: (id, el) => A.tvisit({ id }, el), tip: tipHtml };
+      ui.board = use3d() ? Stage3D.create(game, { ...opts, onDeck: () => A.tdeck(), onMat: i => peek(i) }) : Board3D.create(game, opts);
+      ui.boardGame = game; ui.stageView = null;
+    }
     return ui.board;
   }
   function attachBoard() {
     const slot = app.querySelector('.board-slot'); if (!slot) return;
-    Board3D.mount(boardFor(), slot);
-    requestAnimationFrame(() => requestAnimationFrame(updateBoard));
+    const b = boardFor(); (b.view ? Stage3D : Board3D).mount(b, slot);
+    if (b.view) updateBoard(); else requestAnimationFrame(() => requestAnimationFrame(updateBoard));
+  }
+  function stageViewFor(p) {
+    if (Table.allDone(game)) return 'overview';
+    if (p.bot) return Table.phase(game) === 'action' ? 'campus' : 'overview';
+    return { friction: 'deck', maintenance: 'mat', opportunity: 'overview', action: 'campus', interlude: 'mat', summer: 'mat' }[p.phase] || 'campus';
   }
   function updateBoard() {
     if (!ui.board || !game || game.stage !== 'player' || !game.table) return;
     const i = viewerIndex(); const p = game.players[i];
-    ui.board.update(game, { viewer: p.bot ? null : i, canMove: !p.bot && Table.canAct(game, i), actor: Table.actor(game) });
+    if (!ui.board.view) return ui.board.update(game, { viewer: p.bot ? null : i, canMove: !p.bot && Table.canAct(game, i), actor: Table.actor(game) });
+    if (!p.bot) ui.seatViewer = i;
+    const viewer = p.bot ? (ui.seatViewer ?? Math.max(0, game.players.findIndex(q => !q.bot))) : i;
+    const a = Table.actor(game);
+    const labels = game.players.map((q, j) => (Table.RANK[q.phase] ?? 4) >= 4 ? '✅ Done this turn' : a === j ? (q.bot ? '🤔 Moving…' : '🎯 Your move') : Table.waiting(game, j) ? '⏳ Waiting' : `${phaseName(q.phase)}…`);
+    ui.board.update(game, { viewer, canMove: !p.bot && Table.canAct(game, i), actor: a, labels, deckActive: !p.bot && p.phase === 'friction' && !p.friction });
+    const key = `${game.turn}|${stageViewFor(p)}`;
+    if (ui.stageView !== key) { ui.stageView = key; ui.board.view(stageViewFor(p)); }
   }
   function tipHtml(id) {
     const i = viewerIndex(); const p = game.players[i]; const l = E.card(game, id); const sem = E.semester(game);
@@ -1095,6 +1115,12 @@
       save(); render(); feedback(res, pt); if (res.ev) animateEvent(res.ev);
       if (res.newFriends && res.newFriends.length) setTimeout(() => res.newFriends.forEach(showNewFriend), 900);
     },
+    tdeck() {
+      const p = game.players[game.current];
+      if (p.bot || p.phase !== 'friction') { S.play('blocked'); return toast('The Life Happens deck is drawn during the Friction phase.'); }
+      if (p.friction) return toast('You have already drawn your Friction card this turn.');
+      A.draw();
+    },
     react(d) {
       const b = ui.board; if (!b) return; const i = viewerIndex(); b.say(i, d.v, 1800); S.play('click');
       const others = game.players.map((q, j) => q.bot && j !== i ? j : -1).filter(j => j >= 0);
@@ -1170,5 +1196,11 @@
 
   // Debug hook for testing in the browser console.
   window.__campus = { get game() { return game; }, ui, render, A, botTick };
+  // three.js arrives as an ES module after this script: switch the board to the 3D tabletop when it does.
+  window.addEventListener('three-ready', () => {
+    ui.use3d = null;
+    if (ui.board && !ui.board.view) ui.board = null;
+    if (game && ui.screen === 'game' && game.stage === 'player' && Table.isTogether(game)) render();
+  });
   render();
 })();

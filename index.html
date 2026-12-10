@@ -19,6 +19,10 @@
   <script src="js/audio.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/board3d.js"></script>
+  <script src="js/stage3d.js"></script>
   <script src="js/ui.js"></script>
+  <!-- three.js (MIT, js/vendor/three.LICENSE.txt) powers the 3D tabletop. Modules need http://, so opening
+       index.html as a file falls back to the CSS board. -->
+  <script type="module">import * as THREE from './js/vendor/three.module.min.js'; window.THREE = THREE; window.dispatchEvent(new Event('three-ready'));</script>
 </body>
 </html>

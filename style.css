@@ -548,3 +548,13 @@ button.chip:hover { border-color: color-mix(in srgb, var(--pc) 60%, transparent)
 .rc-mini { margin-top: 6px; font-size: .78rem; color: #6b5a48; }
 .rc-badge { position: absolute; top: -12px; right: -8px; background: #f5c451; color: #3a2a10; font-weight: 800; font-size: .72rem; padding: 4px 8px; border-radius: 999px; transform: rotate(6deg); box-shadow: 0 4px 10px #0006; }
 .sup { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 16px; color: var(--muted); font-size: .88rem; }
+
+/* ================= 3D TABLETOP (three.js) ================= */
+.stage3d { position: relative; height: clamp(440px, calc(100vh - 260px), 800px); border-radius: 18px; overflow: hidden; background: #120d0a; user-select: none; touch-action: none; box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px #0007; }
+.stage-slot .stage3d { height: clamp(320px, 52vh, 600px); margin-bottom: 16px; }
+.stage3d canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.stage3d.dragging canvas { cursor: grabbing; }
+.stage3d .ov3 { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.bub3 { position: absolute; transform: translate(-50%, -100%) scale(.6); transform-origin: 50% 100%; opacity: 0; transition: opacity .25s, transform .25s; background: #fff; color: #1a1410; font: 600 13px/1.25 system-ui; padding: 7px 10px; border-radius: 12px; width: max-content; max-width: 200px; text-align: center; box-shadow: 0 6px 16px #0006; }
+.bub3::after { content: ''; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.bub3.on { opacity: 1; transform: translate(-50%, -100%) scale(1); }

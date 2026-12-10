@@ -51,7 +51,7 @@ Nobody sits out while one person plays a whole semester. Each turn runs in phase
 |---|---|
 | Friction, Friends, Interlude, Summer | Everyone decides at once. Friction cards flip together. |
 | Opportunities | A draft: one card per player per pass, in seat order, until everyone passes. |
-| Campus | One visit per player per move, in seat order. All pawns move on the shared 3D campus. |
+| Campus | One visit per player per move, in seat order. All pawns move on the shared 3D table. |
 | Report | Everyone's grade card is revealed together, with superlatives (top of the batch, most stressed, social butterfly). |
 
 The first seat rotates every turn. **House rule:** if your pawn arrives where another student is standing, you run into each
@@ -61,12 +61,26 @@ answer emoji reactions. "Play together" can be switched off in setup for the cla
 The design follows the standard fix for board-game downtime, simultaneous action selection (as in 7 Wonders or Race for the
 Galaxy). Draft and campus moves stay in seat order because players compete for the same cards and spaces.
 
-## 3D campus
+## 3D tabletop
 
-`js/board3d.js` builds the campus from the pack's locations and zones as an interactive 3D model, using CSS 3D transforms
-with no libraries, so it still works offline and from GitHub Pages. Buildings sit in their zone districts around a central
-plaza, building height follows its Time cost, and the roofs show the card art. Drag to orbit, scroll to zoom, click a glowing
-building to go there, and hover for costs, friends you could meet and who is there now. Any campus pack gets its own board automatically.
+In "Play together" mode the whole game is played on a lit 3D table (`js/stage3d.js`, built on three.js with real shadows):
+
+- **The campus board** sits in the middle: a printed board with zone districts and paths, and raised red-brick
+  buildings with the card art on their roofs. A building's height follows its Time cost, and locked buildings stay flat
+  until their semester.
+- **Each player has a mat** in front of their seat, with stat tracks and sliding markers, wooden Time Block cubes, their
+  friends as tokens, their cards, and this turn's Friction card. Your mat is always the one nearest you.
+- **The two decks** sit on the corners. Click the Life Happens deck to draw your Friction card. Drafted cards fly from
+  the Opportunity deck to whoever took them.
+- **Pawns** hop between buildings, AI students talk in speech bubbles, and SPI grades rise over the mats at the report.
+
+The camera glides to what matters in each phase: the deck for Friction, your mat for Friends, Interlude and Summer, the whole
+table for the draft and the results, and the campus for moves. You can still drag to orbit, scroll to zoom, hover for details,
+click a glowing building to go there, or click a player's mat to see their dashboard.
+
+three.js 0.170 is bundled in `js/vendor/` (MIT licence included), so it works offline and on GitHub Pages. Browser modules
+need `http://`, so if you open `index.html` straight from disk, or WebGL is unavailable, the game falls back to the lighter
+CSS 3D campus in `js/board3d.js`. Any campus pack gets its own table automatically.
 
 ## What's in it
 
@@ -75,7 +89,8 @@ building to go there, and hover for costs, friends you could meet and who is the
 | Rules engine | `js/engine.js` | Pure logic, no UI. Each rule is commented with its rulebook section (§3.4 Burnout, §3.5 Debt Cascade, …). Saving uses a seeded RNG so games can be saved and replayed. |
 | AI students | `js/bots.js` | Four personalities, goal-driven planning (see above). Same engine calls as a human. |
 | Together turns | `js/table.js` | Decides who acts next so everyone plays each phase together; draft and campus moves in seat order. |
-| 3D campus | `js/board3d.js` | CSS 3D board, pawns, speech bubbles, orbit and zoom. |
+| 3D tabletop | `js/stage3d.js` | three.js table: campus board, player mats, decks, flying cards, pawns, camera per phase. |
+| 3D campus (fallback) | `js/board3d.js` | CSS 3D board used when WebGL or modules are unavailable. |
 | Campus data | `packs/iitk/` | CSV + `meta.json`, built into `pack.js`. See `packs/README.md` for adding a campus. |
 | Audio | `js/audio.js` | All sound is generated live: a tanpura-style drone plus raga-flavoured plucks whose mood changes each turn (Yaman → Todi → Bhairav → … → Bhairavi for the final goodbye). There are ~20 sound effects (card flip, coin, study chime, stress thud, drum roll, report-card stamp, offer fanfare). The poem narration uses the browser's voice in en-IN. |
 | Visual FX | `js/fx.js` | Floating +/− numbers, particle bursts, confetti, screen shake, and an ambient layer for each turn (fog in Sem 2, fest sparks in Sem 7, rain at Placement, petals at the goodbye). |
