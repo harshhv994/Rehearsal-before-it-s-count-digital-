@@ -1,0 +1,10 @@
+ID,Type,Card Name,Category,Sem_Start,Sem_End,Cost_Time,Cost_Health,Cost_Study,Cost_Social,Cost_Money,Cost_Stress,Req_Prerequisite,Reward_Algo,Reward_POR,Reward_Res,Reward_Prod
+PROJ_001,PROJECT,Intro to Python,Coding,1,8,2,0,0,0,0,1,None,1,0,0,0
+PROJ_002,PROJECT,CP Ladder Grind,Algorithms,2,8,3,0,0,0,0,1,None,2,0,0,0
+PROJ_003,PROJECT,Data Analytics Project,Research,3,8,3,0,0,1,0,1,None,1,0,1,0
+PROJ_004,PROJECT,Product UI/UX Build,Design,3,8,3,0,0,1,0,1,None,0,0,0,2
+PROJ_005,PROJECT,Core Engineering Project,Hardware,4,8,4,1,0,0,0,1,None,0,0,2,0
+PROJ_006,PROJECT,Open Source Contribution,Coding,4,8,3,0,0,0,0,1,None,2,0,0,1
+PROJ_007,PROJECT,Advanced ML Research,AI,5,8,4,1,0,1,0,1,None,2,0,3,0
+PROJ_008,PROJECT,Startup MVP Development,Product,6,8,5,1,0,0,0,1,None,1,0,0,3
+PROJ_009,PROJECT,Undergraduate Project (UGP),Academic,7,8,5,1,0,1,0,1,None,0,0,4,0

@@ -1,0 +1,9 @@
+ID,Type,Card Name,Category,Location_Trigger,Visits_Needed,Sem_Start,Sem_End,Cost_Time,Cost_Health,Cost_Study,Cost_Social,Cost_Money,Cost_Stress,Req_Prerequisite,Reward_Algo,Reward_POR,Reward_Res,Reward_Prod,Reward_Health,Reward_Study,Reward_Social,Reward_Money,Reward_Stress,Passive_Effect,Flavor_Text
+SC_01,SOCIAL,Hostel Wingmate,Hostel,Hostel Wing,2,1,8,0,0,0,0,0,0,None,0,0,0,0,1,0,1,0,1,Provides a constant baseline of sanity.,Someone to eat Maggi with at 3 AM when the code won't compile.
+SC_02,SOCIAL,Helpful Batchmate,Academic,LHC,2,1,8,0,0,0,0,0,1,None,0,0,0,0,0,2,1,0,0,Shares notes but induces slight imposter syndrome.,They always finish the assignment two days early. It's annoying but useful.
+SC_03,SOCIAL,Department Senior,Academic,Project Lab,3,2,8,0,0,0,0,0,0,None,1,0,0,1,0,0,0,0,0,Unlocks advanced portfolio insights.,They hand down legacy project code and harsh truths about the industry.
+SC_04,SOCIAL,Jugaad Friend,Personal,CCD / Subway,2,1,8,0,0,0,0,1,0,None,0,0,0,0,0,0,2,1,0,Knows exactly who to call to bypass campus bureaucracy.,Always has a proxy ready but you always end up paying for their coffee.
+SC_05,SOCIAL,Research Professor,Academic,PKK Library,4,3,8,0,0,0,0,0,0,None,0,0,2,0,0,0,0,0,1,Grants access to closed lab resources.,Demanding but brilliant. A single recommendation letter from them changes everything.
+SC_06,SOCIAL,Teaching Assistant,Academic,Work / TA,2,2,8,0,0,0,0,0,0,None,1,0,1,0,0,0,0,1,0,Buffers your academic grading curve.,They grade your papers and occasionally vent to you about the Professor.
+SC_07,SOCIAL,Gymkhana Mentor,Leadership,Sports Complex,3,2,8,0,0,0,0,0,0,None,0,2,0,0,1,0,0,0,1,Navigates festival politics for you.,A master of SAC operations. They know how to get budgets approved.
+SC_08,SOCIAL,Industry Mentor,Career,NCL,4,5,8,0,0,0,0,0,0,None,2,1,0,2,0,0,0,0,0,Prepares you for the SPO whiteboard interviews.,An alumni who returns just to mock your resume and then fix it.

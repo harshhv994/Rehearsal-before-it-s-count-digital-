@@ -1,0 +1,383 @@
+{
+  "id": "iitk",
+  "campus": {
+    "name": "IIT Kanpur",
+    "gameTitle": "IITK Campus Simulator",
+    "tagline": "A game of Time, Trade-offs, and the Undergraduate Experience",
+    "placementOffice": "SPO",
+    "currencyLabel": "LPA",
+    "narrationLang": "en-IN"
+  },
+  "theme": {
+    "accent": "#e8a33d",
+    "accent2": "#c0392b",
+    "bg": "#14110f",
+    "panel": "#1f1a17"
+  },
+  "artBase": "assets/cards/",
+  "rules": {
+    "timeBlocksPerTurn": 17,
+    "startStats": {
+      "Health": 10,
+      "Stress": 5,
+      "Social": 0,
+      "Money": 5,
+      "Study": 0
+    },
+    "statCap": 10,
+    "spiScale": [
+      {
+        "min": 112,
+        "spi": 10
+      },
+      {
+        "min": 98,
+        "spi": 9
+      },
+      {
+        "min": 84,
+        "spi": 8
+      },
+      {
+        "min": 70,
+        "spi": 7
+      },
+      {
+        "min": 56,
+        "spi": 6
+      },
+      {
+        "min": 42,
+        "spi": 5
+      },
+      {
+        "min": 0,
+        "spi": 4
+      }
+    ],
+    "turns": [
+      {
+        "turn": 1,
+        "semester": 1,
+        "type": "academic",
+        "year": 1
+      },
+      {
+        "turn": 2,
+        "semester": 2,
+        "type": "academic",
+        "year": 1
+      },
+      {
+        "turn": 3,
+        "semester": 3,
+        "type": "academic",
+        "year": 2
+      },
+      {
+        "turn": 4,
+        "semester": 4,
+        "type": "academic",
+        "year": 2
+      },
+      {
+        "turn": 5,
+        "semester": 4,
+        "type": "interlude",
+        "year": 2
+      },
+      {
+        "turn": 6,
+        "semester": 5,
+        "type": "academic",
+        "year": 3
+      },
+      {
+        "turn": 7,
+        "semester": 6,
+        "type": "academic",
+        "year": 3
+      },
+      {
+        "turn": 8,
+        "semester": 6,
+        "type": "summer",
+        "year": 3
+      },
+      {
+        "turn": 9,
+        "semester": 7,
+        "type": "academic",
+        "year": 4
+      },
+      {
+        "turn": 10,
+        "semester": 7,
+        "type": "placement",
+        "year": 4
+      },
+      {
+        "turn": 11,
+        "semester": 8,
+        "type": "academic",
+        "year": 4
+      }
+    ],
+    "friendMaintenanceTime": 1,
+    "interludeRest": {
+      "Health": 5,
+      "Stress": -5
+    },
+    "summer": [
+      {
+        "id": "intern",
+        "name": "Complete Internship",
+        "icon": "💼",
+        "desc": "Execute your corporate or research role. Your first stipend.",
+        "requires": "anyIntern",
+        "effect": {
+          "Money": 2,
+          "Stress": 3
+        }
+      },
+      {
+        "id": "project",
+        "name": "Summer Project",
+        "icon": "🔬",
+        "desc": "Stay back in empty hostels and work with a professor.",
+        "requires": "social2",
+        "effect": {
+          "Study": 15,
+          "Social": -2,
+          "Research": 2
+        }
+      },
+      {
+        "id": "home",
+        "name": "Chill at Home",
+        "icon": "🏠",
+        "desc": "Mom's food and absolute rest.",
+        "requires": null,
+        "effect": {
+          "Health": 5,
+          "Stress": -5
+        }
+      }
+    ]
+  },
+  "zones": {
+    "Academic": {
+      "icon": "📚",
+      "color": "#4a90e2"
+    },
+    "Hostel": {
+      "icon": "🛏️",
+      "color": "#a855f7"
+    },
+    "Social": {
+      "icon": "🎭",
+      "color": "#ec4899"
+    },
+    "Health": {
+      "icon": "💪",
+      "color": "#4caf50"
+    },
+    "Career": {
+      "icon": "💼",
+      "color": "#e8a33d"
+    }
+  },
+  "porTracks": {
+    "anc": {
+      "name": "AnC — Alumni & Corporate Relations",
+      "group": "Council"
+    },
+    "gns": {
+      "name": "Games & Sports Council",
+      "group": "Council"
+    },
+    "mnc": {
+      "name": "Media & Comm. Council",
+      "group": "Council"
+    },
+    "snt": {
+      "name": "Science & Tech Council",
+      "group": "Council"
+    },
+    "ecell": {
+      "name": "E-Cell",
+      "group": "Cells"
+    },
+    "election_commission": {
+      "name": "Election Commission",
+      "group": "Cells"
+    },
+    "cwc": {
+      "name": "CWC — Cultural",
+      "group": "Cells"
+    },
+    "outreach": {
+      "name": "Outreach Cell",
+      "group": "Cells"
+    },
+    "vox_populi": {
+      "name": "Vox Populi",
+      "group": "Cells"
+    },
+    "ppoc": {
+      "name": "PPOC — Photography",
+      "group": "Cells"
+    },
+    "antaragni": {
+      "name": "Antaragni — Cultural Fest",
+      "group": "Festival"
+    },
+    "techkriti": {
+      "name": "Techkriti — Tech Fest",
+      "group": "Festival"
+    },
+    "udghosh": {
+      "name": "Udghosh — Sports Fest",
+      "group": "Festival"
+    },
+    "e_summit": {
+      "name": "E-Summit",
+      "group": "Festival"
+    },
+    "gymkhana": {
+      "name": "Students' Gymkhana",
+      "group": "Gymkhana"
+    }
+  },
+  "porRoles": {
+    "volunteer": "Volunteer",
+    "secy": "Secretary",
+    "coord": "Coordinator",
+    "head": "Head",
+    "oc": "Overall Coordinator",
+    "organiser": "Organiser",
+    "festcoord": "Fest Coordinator",
+    "senator": "Senator",
+    "gymkhana_secy": "General Secretary",
+    "president_gymkhana": "President"
+  },
+  "porArt": {
+    "Council": [
+      "por/POR_Council_1_Volunteer.png",
+      "por/POR_Council_2_Secretary.png",
+      "por/POR_Council_3_Coordinator.png",
+      "por/POR_Council_4_Head.png"
+    ],
+    "Cells": [
+      "por/POR_Cells_1_Volunteer.png",
+      "por/POR_Cells_2_Secretary.png",
+      "por/POR_Cells_3_Head.png",
+      "por/POR_Cells_4_Overall_Coordinator.png"
+    ],
+    "Festival": [
+      "por/POR_Festival_1_Volunteer.png",
+      "por/POR_Festival_2_Secretary.png",
+      "por/POR_Festival_3_Organiser.png",
+      "por/POR_Festival_4_Fest_Coordinator.png"
+    ],
+    "Gymkhana": [
+      "por/POR_Gymkhana_1_Volunteer.png",
+      "por/POR_Gymkhana_2_Senator.png",
+      "por/POR_Gymkhana_3_General_Secretary.png",
+      "por/POR_Gymkhana_4_President.png"
+    ]
+  },
+  "art": {
+    "LOC_001": "board/L03_LHC.png",
+    "LOC_003": "board/L04_CCD_Subway.png",
+    "LOC_005": "board/L01_PKK_Library.png",
+    "LOC_006": "board/L02_Lab_Session.png",
+    "LOC_007": "board/L13_Work_TA.png",
+    "LOC_008": "board/L14_Research_Labs.png",
+    "LOC_009": "board/L06_Hostel_Wing.png",
+    "LOC_010": "board/L05_Hall_Canteen.png",
+    "LOC_011": "board/L07_Rest_Sleep.png",
+    "LOC_012": "board/L08_Sports_Complex.png",
+    "LOC_014": "board/L11_Health_Centre.png",
+    "LOC_016": "board/L12_Startup_Hub.png",
+    "LOC_017": "board/L10_Student_Senate.png",
+    "LOC_019": "board/L09_OAT.png",
+    "EVT_001": "events/E01_Wing_Treat.png",
+    "EVT_002": "events/E02_Proxy_Legend.png",
+    "EVT_003": "events/E03_Movie_Night.png",
+    "EVT_004": "events/E04_Study_Partner.png",
+    "EVT_005": "events/E05_Canteen_Treat.png",
+    "EVT_006": "events/E06_Food_Poisoning.png",
+    "EVT_007": "events/E07_Surprise_Quiz.png",
+    "EVT_008": "events/E08_Festival_Drama.png",
+    "EVT_009": "events/E09_Bicycle_Puncture.png",
+    "EVT_010": "events/E10_Laptop_Crash.png",
+    "EVT_011": "events/E11_Care_Package.png",
+    "EVT_012": "events/E12_OAT_Jam_Session.png",
+    "EVT_013": "events/E13_Lab_Equipment_Broken.png",
+    "EVT_014": "events/E14_Library_Eureka.png",
+    "EVT_015": "events/E15_Unexpected_Holiday.png",
+    "SC_01": "friends/SC01_Hostel_Wingmate.png",
+    "SC_02": "friends/SC04_Helpful_Batchmate.png",
+    "SC_03": "friends/SC06_Department_Senior.png",
+    "SC_04": "friends/SC20_Jugaad_Friend.png",
+    "SC_05": "friends/SC08_Research_Professor.png",
+    "SC_06": "friends/SC07_Teaching_Assistant.png",
+    "SC_07": "friends/SC10_Club_Senior.png",
+    "SC_08": "friends/SC14_Industry_Mentor.png",
+    "INT_001": "internships/I6_Software_Development_Intern.png",
+    "INT_002": "internships/I7_ML_AI_Intern.png",
+    "INT_003": "internships/I8_Quantitative_Intern.png",
+    "INT_004": "internships/I9_Data_Analyst_Intern.png",
+    "INT_005": "internships/I2_Research_Intern.png",
+    "INT_006": "internships/I3_APM_Intern.png",
+    "INT_007": "internships/I4_Consulting_Intern.png",
+    "INT_008": "internships/I5_Core_Engineering_Intern.png",
+    "INT_009": "internships/I1_Startup_Founder_Intern.png",
+    "PROJ_001": "projects/P1_Intro_to_Python.png",
+    "PROJ_002": "projects/P2_CP_Ladder_Grind.png",
+    "PROJ_003": "projects/P3_Data_Analytics_Project.png",
+    "PROJ_004": "projects/P4_Product_UIUX_Build.png",
+    "PROJ_005": "projects/P5_Core_Engineering_Project.png",
+    "PROJ_006": "projects/P6_Open_Source_Contribution.png",
+    "PROJ_007": "projects/P7_Advanced_ML_Research.png",
+    "PROJ_008": "projects/P8_Startup_MVP_Development.png",
+    "T1": "semester/T01_Sem1_Orientation.png",
+    "T2": "semester/T02_Sem2_Reality_Check.png",
+    "T3": "semester/T03_Sem3_Core_Crucible.png",
+    "T4": "semester/T04_Sem4_Labs.png",
+    "T5": "semester/T05_Interlude.png",
+    "T6": "semester/T06_Sem5_Figuring_Out.png",
+    "T7": "semester/T07_Sem6_Glimmer.png",
+    "T8": "semester/T08_Summer_Divide.png",
+    "T9": "semester/T09_Sem7_Last_Fests.png",
+    "T10": "semester/T10_Placement_Drive.png",
+    "T11": "semester/T11_Sem8_Final_Goodbye.png"
+  },
+  "icons": {
+    "LOC_001": "🏛️",
+    "LOC_002": "🏫",
+    "LOC_003": "☕",
+    "LOC_004": "🔧",
+    "LOC_005": "📖",
+    "LOC_006": "🧪",
+    "LOC_007": "🧑‍🏫",
+    "LOC_008": "🔬",
+    "LOC_009": "🚪",
+    "LOC_010": "🍛",
+    "LOC_011": "😴",
+    "LOC_012": "🏀",
+    "LOC_013": "🎤",
+    "LOC_014": "🩺",
+    "LOC_015": "🏗️",
+    "LOC_016": "🚀",
+    "LOC_017": "🗳️",
+    "LOC_018": "🌙",
+    "LOC_019": "🎸",
+    "LOC_020": "📋"
+  },
+  "media": {
+    "turnVideos": {},
+    "turnAmbience": {}
+  }
+}
