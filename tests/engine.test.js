@@ -144,4 +144,66 @@ test('1 human + 3 bots: full game, bots play legally, human seat untouched by bo
   for (const p of g.players.slice(1)) { assert.equal(p.spi.length, 8); assert.ok(p.stats.Stress <= 10 && p.stats.Health >= 0); assert.ok(p.cpi >= 5.5, p.name + ' CPI ' + p.cpi); }
   assert.ok(g.players.slice(1).some(p => p.placement.offer), 'at least one bot gets an offer');
 });
+
+console.log('Together turns');
+const T = require('../js/table.js');
+function driveTogether(g, human) {
+  let guard = 0;
+  while (g.stage !== 'gameover' && guard++ < 20000) {
+    if (g.stage === 'narrative') { E.beginTurn(g); if (g.stage === 'player') T.start(g); continue; }
+    if (g.stage === 'placement') { E.advanceTurn(g); continue; }
+    if (T.botTick(g)) continue;
+    if (T.allDone(g)) { T.finish(g); continue; }
+    const i = T.focus(g); assert.ok(i != null && T.canAct(g, i), 'a human must be able to act when no bot is due');
+    human(g, i);
+  }
+  return g;
+}
+const simpleHuman = (g, i) => {
+  const p = g.players[i];
+  const run = fn => { const r = T.act(g, i, fn); assert.notEqual(r.ok, false, r.reason); };
+  switch (p.phase) {
+    case 'friction': return run(() => { if (!p.friction) E.drawFriction(g); else E.afterFriction(g); });
+    case 'maintenance': return run(() => E.maintain(g, p.network.filter((_, k) => E.maintenanceQuote(g, p.network.slice(0, k + 1)).ok)));
+    case 'opportunity': return run(() => E.toAction(g));
+    case 'action': { const id = ['LOC_001', 'LOC_011', 'LOC_009', 'LOC_003'].find(x => E.boardLocations(g).some(l => l.id === x) && E.canVisit(g, x, p).ok);
+      return run(() => id ? E.visit(g, id) : E.endAction(g)); }
+    case 'interlude': return run(() => E.chooseInterlude(g, 'rest'));
+    case 'summer': return run(() => E.chooseSummer(g, E.summerOptions(g, p).find(o => o.ok).option.id));
+  }
+};
+test('together: 4 AIs play a full game, moves interleave on campus', () => {
+  const g = E.createGame(pack, B.lineup(pack, 4), { seed: 11, flow: 'together' });
+  let seen = null;
+  driveTogether(g, () => { throw new Error('no humans here'); });
+  assert.equal(g.stage, 'gameover');
+  for (const p of g.players) { assert.equal(p.spi.length, 8); assert.equal(p.history.length, 11); }
+});
+test('together: visits alternate between players (nobody plays a whole semester alone)', () => {
+  const g = E.createGame(pack, B.lineup(pack, 4), { seed: 5, flow: 'together' });
+  E.beginTurn(g); T.start(g); T.runBots(g);
+  const visits = g.table.feed.filter(e => e.kind === 'visit').map(e => e.i);
+  assert.ok(visits.length > 12);
+  let switches = 0; for (let k = 1; k < visits.length; k++) if (visits[k] !== visits[k - 1]) switches++;
+  assert.ok(switches >= visits.length * 0.6, 'moves should interleave, got ' + visits.join(''));
+  assert.equal(g.table.order[0], 0); T.finish(g); E.beginTurn(g); T.start(g); assert.equal(g.table.order[0], 1, 'first seat rotates');
+});
+test('together: 1 human + 3 AIs, human can always act when no AI is due', () => {
+  const g = E.createGame(pack, [{ name: 'Human' }, ...B.lineup(pack, 3)], { seed: 8, flow: 'together' });
+  driveTogether(g, simpleHuman);
+  assert.equal(g.stage, 'gameover'); assert.equal(g.players[0].spi.length, 8);
+});
+test('together: running into someone gives +1 Social once per pair per turn', () => {
+  const g = E.createGame(pack, [{ name: 'A' }, { name: 'B' }], { seed: 1, flow: 'together' });
+  E.beginTurn(g); T.start(g);
+  for (const i of [0, 1]) { const p = g.players[i]; T.act(g, i, () => E.drawFriction(g)); T.act(g, i, () => E.afterFriction(g)); }
+  for (const i of [0, 1]) T.act(g, T.actor(g), () => E.toAction(g));
+  const a = T.actor(g), b = 1 - a; const s0 = g.players[a].stats.Social, s1 = g.players[b].stats.Social;
+  T.act(g, a, () => E.visit(g, 'LOC_003'));
+  const r = T.act(g, b, () => E.visit(g, 'LOC_003'), { kind: 'visit', text: 'went to CCD' });
+  assert.deepEqual(r.ev.meets, [a]);
+  assert.equal(g.players[b].stats.Social, Math.min(10, s1 + 1 + 1)); // CCD +1, meeting +1
+  assert.equal(g.players[a].stats.Social, Math.min(10, s0 + 1 + 1));
+  const wrong = T.act(g, b, () => E.visit(g, 'LOC_003')); assert.equal(wrong.ok, false, 'not your move');
+});
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

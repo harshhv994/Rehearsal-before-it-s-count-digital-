@@ -43,12 +43,39 @@ to see that player's dashboard.
 Balance check: `node tools/simulate.js 200` plays 200 four-AI games and prints CPI, stress, resume, offers and manifesto
 results per personality. Run it after changing CSVs to see if a card or location became too strong or too weak.
 
+## Playing together (default)
+
+Nobody sits out while one person plays a whole semester. Each turn runs in phases that everyone plays at the same time (`js/table.js`):
+
+| Phase | How it runs |
+|---|---|
+| Friction, Friends, Interlude, Summer | Everyone decides at once. Friction cards flip together. |
+| Opportunities | A draft: one card per player per pass, in seat order, until everyone passes. |
+| Campus | One visit per player per move, in seat order. All pawns move on the shared 3D campus. |
+| Report | Everyone's grade card is revealed together, with superlatives (top of the batch, most stressed, social butterfly). |
+
+The first seat rotates every turn. **House rule:** if your pawn arrives where another student is standing, you run into each
+other and both get +1 Social (once per pair per turn). The AI students chat in speech bubbles, cheer your good moments and
+answer emoji reactions. "Play together" can be switched off in setup for the classic one-player-at-a-time flow.
+
+The design follows the standard fix for board-game downtime, simultaneous action selection (as in 7 Wonders or Race for the
+Galaxy). Draft and campus moves stay in seat order because players compete for the same cards and spaces.
+
+## 3D campus
+
+`js/board3d.js` builds the campus from the pack's locations and zones as an interactive 3D model, using CSS 3D transforms
+with no libraries, so it still works offline and from GitHub Pages. Buildings sit in their zone districts around a central
+plaza, building height follows its Time cost, and the roofs show the card art. Drag to orbit, scroll to zoom, click a glowing
+building to go there, and hover for costs, friends you could meet and who is there now. Any campus pack gets its own board automatically.
+
 ## What's in it
 
 | Layer | File | Notes |
 |---|---|---|
 | Rules engine | `js/engine.js` | Pure logic, no UI. Each rule is commented with its rulebook section (§3.4 Burnout, §3.5 Debt Cascade, …). Saving uses a seeded RNG so games can be saved and replayed. |
 | AI students | `js/bots.js` | Four personalities, goal-driven planning (see above). Same engine calls as a human. |
+| Together turns | `js/table.js` | Decides who acts next so everyone plays each phase together; draft and campus moves in seat order. |
+| 3D campus | `js/board3d.js` | CSS 3D board, pawns, speech bubbles, orbit and zoom. |
 | Campus data | `packs/iitk/` | CSV + `meta.json`, built into `pack.js`. See `packs/README.md` for adding a campus. |
 | Audio | `js/audio.js` | All sound is generated live: a tanpura-style drone plus raga-flavoured plucks whose mood changes each turn (Yaman → Todi → Bhairav → … → Bhairavi for the final goodbye). There are ~20 sound effects (card flip, coin, study chime, stress thud, drum roll, report-card stamp, offer fanfare). The poem narration uses the browser's voice in en-IN. |
 | Visual FX | `js/fx.js` | Floating +/− numbers, particle bursts, confetti, screen shake, and an ambient layer for each turn (fog in Sem 2, fest sparks in Sem 7, rain at Placement, petals at the goodbye). |

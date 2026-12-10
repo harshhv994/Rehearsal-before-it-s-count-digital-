@@ -93,6 +93,7 @@
     if (game.stage === 'narrative') return renderCinema();
     if (game.stage === 'placement') return renderShell(renderPlacement(), { wide: true });
     if (game.stage === 'gameover') return renderShell(renderConvocation(), { wide: true });
+    if (Table.isTogether(game)) return renderTogether();
     const p = E.current(game);
     if (p.bot) return renderBotTurn(p);
     const key = `${game.turn}-${game.current}`;
@@ -125,7 +126,7 @@
   const COLORS = ['#e8a33d', '#4a90e2', '#ec4899', '#4caf50', '#a855f7', '#14b8a6'];
   function defaultSetup() {
     return {
-      packId: Object.keys(PACKS)[0], n: 4, winMode: 'manifesto', exclusive: false,
+      packId: Object.keys(PACKS)[0], n: 4, winMode: 'manifesto', exclusive: false, together: true,
       players: [0, 1, 2, 3].map(i => seat(i, i === 0 ? 'human' : 'bot')),
     };
   }
@@ -160,6 +161,7 @@
           </div>
           <div class="panel">
             <h3>House rules</h3>
+            <div class="opt-row"><div><b>Play together</b><small>Everyone plays each phase at once: draft in turns, pawns move around campus together. Run into someone and you both get +1 Social. Off = classic one-player-at-a-time.</small></div><input type="checkbox" data-a="toggle" data-k="together" ${s.together ? 'checked' : ''}></div>
             <div class="opt-row"><div><b>Scarcity</b><small>A card held by one player can't be taken by another (only one Gymkhana President).</small></div><input type="checkbox" data-a="toggle" data-k="exclusive" ${s.exclusive ? 'checked' : ''}></div>
             <div class="opt-row"><div><b>Narration</b><small>Read each semester's poem aloud.</small></div><input type="checkbox" data-a="pref" data-k="narration" ${S.prefs.narration ? 'checked' : ''}></div>
           </div>
@@ -302,6 +304,7 @@
   }
 
   function renderShell(mainHtml, { wide = false } = {}) {
+    const prevScroll = (app.querySelector('.main') || {}).scrollTop || 0; const keep = ui.keepScroll; ui.keepScroll = false;
     if (wide) {
       app.innerHTML = `${topbar()}<div class="shell" style="grid-template-columns:1fr"><main class="main">${mainHtml}</main></div>`;
     } else {
@@ -309,6 +312,7 @@
       app.innerHTML = `${topbar()}<div class="shell" style="--pc:${p.color}"><aside class="side">${dashboard(p)}</aside><main class="main" id="main">${mainHtml}</main><aside class="side right">${rightPanel(p)}</aside></div>`;
     }
     postRender();
+    if (keep) { const m = app.querySelector('.main'); if (m) m.scrollTop = prevScroll; }
   }
 
   function dashboard(p) {
@@ -335,6 +339,10 @@
   const phaseName = ph => ({ friction: 'Friction', maintenance: 'Friends', opportunity: 'Opportunities', action: 'Campus', report: 'Report card', interlude: 'Interlude', summer: 'Summer', done: 'Done' }[ph] || '');
 
   function rightPanel(p) {
+    if (game.table && game.stage === 'player' && Table.isTogether(game)) return liveFeed() + rightPanelBase(p);
+    return rightPanelBase(p);
+  }
+  function rightPanelBase(p) {
     const t = E.turnInfo(game);
     const scale = game.pack.rules.spiScale; const cur = E.spiFor(game, p.stats.Study);
     const nextT = [...scale].reverse().find(s => s.min > p.stats.Study);
@@ -721,7 +729,7 @@
   function startGame() {
     const s = ui.setup; const pk = PACKS[s.packId];
     const defs = s.players.slice(0, s.n).map(p => p.kind === 'bot' ? Bots.makeBot(pk, p.personality) : { name: p.name.trim(), avatar: p.avatar, color: p.color, manifesto: p.manifesto });
-    game = E.createGame(pk, defs, { winMode: s.winMode, exclusiveCards: s.exclusive });
+    game = E.createGame(pk, defs, { winMode: s.winMode, exclusiveCards: s.exclusive, flow: s.together ? 'together' : 'classic' });
     ui.screen = 'game'; ui.revealed = null; ui.reportAnim = null; ui.placeAnim = null; ui.convoAnim = false; ui.botDone = false; ui.botFeed = { key: null, items: [] };
     save(); render();
   }
@@ -794,6 +802,215 @@
       ${p.bot ? `<p class="vision">Aiming for ${esc((E.card(game, p.bot.target) || {}).name || 'any offer')}</p>` : ''}<div class="peek">${dashboard(p)}</div>`);
   }
 
+  // ================= TOGETHER MODE (everyone plays each phase at once) =================
+  const CHATTER = {
+    topper: { Academic: ['Library till closing. Again.', "The curve won't bend itself.", 'Front row, as always.', 'Office hours > everything.'], Hostel: ['Power nap. Strictly 20 minutes.', 'Lights out at 1. Okay, 2.'], Social: ['Fine. ONE coffee.', "Is this… fun? I think it's fun."], Health: ['A walk is thinking time.'], Career: ['Research proposal, draft 6.', 'Prof said "interesting". That\'s good, right?'], friction: ['This was not in the plan.'], spiHi: ['Told you. Library. 📚'], spiLo: ['I need to see the prof. Now.'] },
+    coder: { Academic: ['Codeforces after this lecture.', 'Is this on the endsem? Asking for a friend.'], Hostel: ['Wingies, contest at 8!', 'Maggi and a long debugging night.'], Social: ['Coffee compiles code ☕'], Health: ['Touching grass. Briefly.'], Career: ["Mock interview — let's go.", 'LeetCode streak: alive.'], friction: ['Segfault in real life.'], spiHi: ['Algorithm: study → profit.'], spiLo: ['Grades are O(1) anyway.'] },
+    leader: { Academic: ['Taking notes for the whole wing.'], Hostel: ['Hall meeting at 10, everyone!'], Social: ["Who's joining the fest team?", 'SAC at 9 — bring your friends!', 'Sponsors called back! 🎉'], Health: ['Morning run with the club.'], Career: ['Consulting case prep, round 3.'], friction: ['Okay. Damage-control mode.'], spiHi: ['Fest AND grades. Balance!'], spiLo: ['Worth it. The fest was amazing.'] },
+    founder: { Academic: ['Could this lecture be a startup?'], Hostel: ['Pitch deck at 3 am, classic.'], Social: ['Networking is a contact sport.', 'Met a co-founder at CCD!'], Health: ['Founders need sleep too… apparently.'], Career: ['Pitching at the incubator today!', 'MVP shipped. Users: 3. One is my mom.'], friction: ['Pivot!'], spiHi: ['Shipped the grades too.'], spiLo: ['GPA is a vanity metric.'] },
+  };
+  const REPLIES = { '👏': ['😄 thanks!', '🙌', 'You too!'], '🔥': ['🔥🔥', 'On fire this sem!', "Let's gooo"], '😂': ['😂', 'Stop 😂', 'lol'], '☕': ['CCD in 10? ☕', 'Make it two ☕', 'After this, yes!'], '😴': ['Same 😴', 'Go sleep!', 'Night canteen first?'] };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const T_DELAY = { friction: 450, maintenance: 450, opportunity: 800, action: 650, interlude: 900, summer: 900 };
+
+  function run(fn, meta) {
+    if (!game || game.stage !== 'player' || !Table.isTogether(game)) return fn();
+    return Table.act(game, game.current, fn, meta);
+  }
+  function viewerIndex() { const f = Table.focus(game); return f != null ? f : (Table.actor(game) ?? 0); }
+  function viewKey() {
+    const i = viewerIndex(); const p = game.players[i];
+    return [game.turn, i, p.phase, Table.phase(game), Table.allDone(game), p.phase === 'opportunity' && Table.canAct(game, i)].join('|');
+  }
+
+  function renderTogether() {
+    if (!Table.ready(game)) Table.start(game);
+    const i = viewerIndex(); game.current = i;
+    const p = game.players[i]; const key = viewKey();
+    let main;
+    if (Table.allDone(game)) {
+      main = renderResultsTable();
+      if (ui.resultsShown !== game.turn) { ui.resultsShown = game.turn; S.play('drumroll'); setTimeout(() => S.play('stamp'), 900); }
+    } else if (p.bot) main = boardView(p, i, true);
+    else main = renderTogetherPhase(p, i);
+    ui.keepScroll = ui.tLastKey === key; ui.tLastKey = key;
+    renderShell(statusStrip(i) + main);
+    attachBoard();
+    scheduleTable();
+  }
+
+  function renderTogetherPhase(p, i) {
+    const mine = Table.canAct(game, i);
+    switch (p.phase) {
+      case 'friction': return steps(p) + renderFriction(p) + othersFriction(i);
+      case 'maintenance': return steps(p) + renderMaintenance(p);
+      case 'interlude': return renderInterlude(p);
+      case 'summer': return renderSummer(p);
+      case 'opportunity': {
+        const html = (steps(p) + bannerFor(i) + renderOpportunity(p)).replace('data-a="to-action">Head to campus →', 'data-a="to-action">Done drafting — pass →');
+        return `<div class="twrap ${mine ? '' : 'not-my-turn'}">${html}</div>`;
+      }
+      default: return boardView(p, i, false);
+    }
+  }
+
+  function bannerFor(i) {
+    const p = game.players[i]; const ph = Table.phase(game); const a = Table.actor(game); const mine = Table.canAct(game, i);
+    const behind = game.players.filter(q => (Table.RANK[q.phase] ?? 4) < (Table.RANK[p.phase] ?? 4)).map(q => esc(q.name));
+    const list = behind.join(', ');
+    let m = '';
+    if (p.phase === 'opportunity') m = ph !== 'opportunity' ? `⏳ The draft starts when ${list} ${behind.length > 1 ? 'are' : 'is'} ready…` : mine ? '🎯 <b>Your pick.</b> Take one card, or pass when you are done drafting.' : `⏳ ${esc(game.players[a].name)} is picking… (one card each, in turn)`;
+    else if (p.phase === 'action') m = ph !== 'action' ? `⏳ Waiting for ${list} to finish drafting…` : mine ? `🎯 <b>Your move.</b> Click a glowing building · ${p.blocks} Time Block${p.blocks === 1 ? '' : 's'} left` : `⏳ ${esc(game.players[a].name)} is moving…`;
+    else if ((Table.RANK[p.phase] ?? 4) >= 4) m = `✅ You're done for this ${E.isAcademic(game) ? 'semester' : 'turn'}. Watch the others finish — results come out together.`;
+    return `<div class="tbanner ${mine ? 'mine' : ''}" ${m ? '' : 'hidden'}>${m}</div>`;
+  }
+  function spectatorBanner() {
+    const a = Table.actor(game); const ph = Table.phase(game);
+    const m = a != null ? `👀 ${esc(game.players[a].name)} is ${ph === 'opportunity' ? 'picking a card' : 'moving'}…` : '👀 Students are deciding…';
+    return `<div class="tbanner">${m}</div>`;
+  }
+
+  function statusStrip(v) {
+    const a = Table.actor(game); const t = E.turnInfo(game);
+    const last = {}; for (const e of game.table.feed) if (e.turn === game.turn && e.i != null) last[e.i] = e;
+    const speed = game.players.some(p => p.bot) ? `<div class="seg tspeed">${[['watch', '▶'], ['fast', '⏩'], ['instant', '⏭']].map(([k, l]) => `<button class="${ui.botSpeed === k ? 'on' : ''}" data-a="bot-speed" data-v="${k}" title="AI speed: ${k}">${l}</button>`).join('')}</div>` : '';
+    return `<div class="tstrip">${game.players.map((p, i) => {
+      const done = (Table.RANK[p.phase] ?? 4) >= 4;
+      const st = done ? '✅ done' : a === i ? (p.bot ? '🤔 moving…' : i === v ? '🎯 your move' : '🎯 their move') : Table.waiting(game, i) ? '⏳ waiting' : p.bot ? '🤔 thinking…' : '✍️ deciding';
+      return `<button class="ts ${a === i ? 'on' : ''} ${i === v ? 'me' : ''}" style="--pc:${p.color}" data-a="peek" data-i="${i}" title="See ${esc(p.name)}'s dashboard"><span class="av">${p.avatar}</span><span class="ts-b"><b>${esc(p.name)}${p.bot ? ' 🤖' : ''}</b><small>${t.type === 'academic' ? `${phaseName(p.phase)} · ⏱${p.blocks}` : phaseName(p.phase)} · ${st}</small><span class="ts-last">${last[i] ? esc(last[i].text.slice(p.name.length + 1)) : '&nbsp;'}</span></span></button>`;
+    }).join('')}${speed}</div>`;
+  }
+
+  function liveFeed() {
+    const evs = game.table.feed.filter(e => e.turn === game.turn).slice(-14).reverse();
+    return `<div class="sec"><h4>Campus live <span class="live-dot">● LIVE</span></h4><div class="lfeed">${evs.map((e, k) => { const p = game.players[e.i]; return `<div class="${k === 0 ? 'new' : ''}" style="--pc:${p.color}"><span class="av">${p.avatar}</span><span>${esc(e.text)}</span></div>`; }).join('') || '<div style="color:var(--dim)">The semester begins…</div>'}</div></div>`;
+  }
+
+  function othersFriction(v) {
+    const me = game.players[v]; const show = !!me.friction;
+    return `<div class="ofric"><h4>${show ? "Everyone's draw" : 'Everyone draws at the same time — flip yours to see theirs'}</h4><div class="ofric-row">${game.players.map((p, i) => {
+      if (i === v) return ''; const c = p.friction ? E.card(game, p.friction) : null;
+      return `<div class="ofc ${c && show ? 'up' : ''}" style="--pc:${p.color}"><div class="ofc-in"><div class="ofc-back">🎲</div><div class="ofc-front" ${c ? bgArt(c.art) : ''}><span>${c ? esc(c.name) : ''}</span></div></div><small>${p.avatar} ${esc(p.name)}</small></div>`;
+    }).join('')}</div></div>`;
+  }
+
+  function boardView(p, i, spectator) {
+    const mine = !spectator && Table.canAct(game, i);
+    return `<div class="board-hud">${spectator ? spectatorBanner() : bannerFor(i)}
+        ${!spectator && p.phase === 'action' ? `<button class="btn primary" data-a="end-sem" ${mine ? '' : 'disabled'}>End semester ▶</button>` : ''}</div>
+      <div class="board-slot"></div>
+      ${spectator ? '' : `<div class="react-row"><span>React:</span>${['👏', '🔥', '😂', '☕', '😴'].map(e => `<button data-a="react" data-v="${e}">${e}</button>`).join('')}</div>`}`;
+  }
+
+  function renderResultsTable() {
+    const t = E.turnInfo(game); const ps = game.players;
+    let cards = '', title = '', sub = '';
+    const who = (p, k) => `<div class="rc-h"><span class="av">${p.avatar}</span><b>${esc(p.name)}</b>${p.bot ? ' 🤖' : ''}</div>`;
+    if (t.type === 'academic') {
+      const best = Math.max(...ps.map(p => p.spi[p.spi.length - 1].spi));
+      title = 'Report cards are out'; sub = `Semester ${t.semester} — everyone opens their grade card at the same time.`;
+      cards = ps.map((p, k) => { const r = p.spi[p.spi.length - 1]; return `<div class="rc" style="--pc:${p.color};animation-delay:${k * 0.22}s">${who(p)}<div class="rc-g" style="animation-delay:${0.6 + k * 0.22}s">${r.spi.toFixed(1)}</div><div class="rc-s">SPI · ${r.study} study points</div><div class="rc-c">CPI <b>${p.cpi.toFixed(2)}</b></div><div class="rc-mini">❤️ ${p.stats.Health} · 😰 ${p.stats.Stress} · 🤝 ${p.network.length}</div>${r.spi === best ? '<div class="rc-badge">🏆 Top of the batch</div>' : ''}</div>`; }).join('');
+    } else {
+      title = t.type === 'interlude' ? 'Internship drive results' : 'Summer plans'; sub = 'Here is what everyone chose.';
+      cards = ps.map((p, k) => {
+        let ic = '', what = '';
+        if (t.type === 'interlude') { const c = p.interlude && p.interlude !== 'rest' ? E.card(game, p.interlude) : null; ic = c ? '📨' : '😴'; what = c ? c.name : 'Rested instead'; }
+        else { const o = game.pack.rules.summer.find(s => s.id === p.summer); ic = o ? o.icon : '☀️'; what = o ? o.name : ''; }
+        return `<div class="rc" style="--pc:${p.color};animation-delay:${k * 0.22}s">${who(p)}<div class="rc-g emoji" style="animation-delay:${0.6 + k * 0.22}s">${ic}</div><div class="rc-s">${esc(what)}</div>${p.lockedCPI != null ? `<div class="rc-c">🔒 Placement CPI <b>${p.lockedCPI.toFixed(2)}</b></div>` : ''}</div>`;
+      }).join('');
+    }
+    const most = (f, lab) => { const s = [...ps].sort((a, b) => f(b) - f(a))[0]; return f(s) > 0 ? `<span>${lab} <b>${s.avatar} ${esc(s.name)}</b></span>` : ''; };
+    const sup = [most(p => p.network.length, '🤝 Social butterfly:'), most(p => p.stats.Stress, '😰 Most stressed:'), most(p => p.resume.POR + p.resume.Product + p.resume.Algo + p.resume.Research, '📈 Strongest resume:')].join('');
+    return head(`Turn ${game.turn} · Results`, title, sub) + `<div class="rc-row">${cards}</div><div class="sup">${sup}</div>
+      <div style="text-align:center;margin-top:22px"><button class="btn primary big" data-a="table-next">${game.turn >= game.pack.rules.turns.length ? 'Continue →' : 'On to the next turn →'}</button></div>`;
+  }
+
+  // ----- the 3D board -----
+  function boardFor() {
+    if (!ui.board || ui.boardGame !== game) { ui.board = Board3D.create(game, { onPick: (id, el) => A.tvisit({ id }, el), tip: tipHtml }); ui.boardGame = game; }
+    return ui.board;
+  }
+  function attachBoard() {
+    const slot = app.querySelector('.board-slot'); if (!slot) return;
+    Board3D.mount(boardFor(), slot);
+    requestAnimationFrame(() => requestAnimationFrame(updateBoard));
+  }
+  function updateBoard() {
+    if (!ui.board || !game || game.stage !== 'player' || !game.table) return;
+    const i = viewerIndex(); const p = game.players[i];
+    ui.board.update(game, { viewer: p.bot ? null : i, canMove: !p.bot && Table.canAct(game, i), actor: Table.actor(game) });
+  }
+  function tipHtml(id) {
+    const i = viewerIndex(); const p = game.players[i]; const l = E.card(game, id); const sem = E.semester(game);
+    const chk = l.unlock > sem ? { ok: false, reason: `Opens in Semester ${l.unlock}.` } : p.phase === 'action' ? E.canVisit(game, id, p) : { ok: true };
+    const fr = game.pack.friends.filter(f => f.trigger === id && !p.network.includes(f.id));
+    const here = game.table.pos.map((x, j) => x === id && j !== i ? j : -1).filter(j => j >= 0);
+    const fresh = here.filter(j => !game.table.met.includes([i, j].sort().join('-')));
+    return `<b>${l.icon || ''} ${esc(l.name)}</b><div style="color:var(--muted);font-style:italic;font-family:var(--serif);margin-bottom:4px">${esc(l.flavor || '')}</div>${pills(l.cost, l.gain)}
+      ${fr.map(f => `<div style="color:#c4b5fd;font-size:.78rem;margin-top:3px">👥 ${sem < f.semStart ? `${esc(f.name)} (from Sem ${f.semStart})` : `${p.visits[id] || 0}/${f.visits} visits → ${esc(f.name)}`}</div>`).join('')}
+      ${here.length ? `<div style="font-size:.78rem;margin-top:4px">Here now: ${here.map(j => `${game.players[j].avatar} ${esc(game.players[j].name)}`).join(', ')}${fresh.length && game.options.together !== false ? ' — join them for <b>+1 Social</b>' : ''}</div>` : ''}
+      ${chk.ok ? '' : `<span class="why">${esc(chk.reason)}</span>`}`;
+  }
+
+  // ----- AI pacing -----
+  function scheduleTable() {
+    if (ui.tTimer || !game || game.stage !== 'player' || !Table.isTogether(game) || ui.screen !== 'game') return;
+    const due = Table.dueBot(game);
+    if (due == null) {
+      if (Table.allDone(game) && game.players.every(p => p.bot)) ui.tTimer = setTimeout(() => { ui.tTimer = null; if (game && Table.allDone(game)) A['table-next'](); }, ui.botSpeed === 'instant' ? 300 : 3000);
+      return;
+    }
+    const mult = { watch: 1, fast: 0.3, instant: 0 }[ui.botSpeed] ?? 1;
+    const d = (T_DELAY[game.players[due].phase] || 500) * mult;
+    if (d === 0) { ui.tTimer = -1; queueMicrotask(tableTick); } else ui.tTimer = setTimeout(tableTick, d);
+  }
+  function tableTick() {
+    ui.tTimer = null;
+    if (!game || game.stage !== 'player' || !Table.isTogether(game) || ui.screen !== 'game' || !Table.ready(game)) return;
+    let ev = Table.botTick(game); let g = 0;
+    while (ev && ev.kind === 'silent' && g++ < 6) ev = Table.botTick(game);
+    save();
+    if (ui.tLastKey === viewKey() && !Table.allDone(game)) { partialRefresh(); scheduleTable(); } else render();
+    if (ev && ev.kind !== 'silent') animateEvent(ev);
+  }
+  function partialRefresh() {
+    const i = viewerIndex(); const p = game.players[i]; game.current = i;
+    const s = app.querySelector('.tstrip'); if (s) s.outerHTML = statusStrip(i);
+    const b = app.querySelector('.tbanner'); if (b) b.outerHTML = p.bot ? spectatorBanner() : bannerFor(i);
+    const r = app.querySelector('.side.right'); if (r) r.innerHTML = rightPanel(p);
+    const d = app.querySelector('.side:not(.right)'); if (d) d.innerHTML = dashboard(p);
+    const mine = !p.bot && Table.canAct(game, i);
+    const w = app.querySelector('.twrap'); if (w) w.classList.toggle('not-my-turn', !mine);
+    const es = app.querySelector('[data-a="end-sem"]'); if (es) es.disabled = !mine;
+    updateBoard();
+  }
+  function chatter(ev) {
+    const p = game.players[ev.i]; if (!p.bot) return null;
+    const C = CHATTER[p.bot.personality] || CHATTER.coder;
+    if (ev.kind === 'visit' && Math.random() < 0.42) { const z = E.card(game, ev.loc).zone; return C[z] ? pick(C[z]) : null; }
+    if (ev.kind === 'friction' && Math.random() < 0.6) return pick(C.friction);
+    if (ev.kind === 'report') return pick(ev.spi >= 8 ? C.spiHi : ev.spi <= 6 ? C.spiLo : ['Survived. 😮‍💨']);
+    return null;
+  }
+  function animateEvent(ev) {
+    const b = ui.board && ui.board.el.isConnected ? ui.board : null;
+    const p = game.players[ev.i]; const human = !p.bot;
+    if (ev.kind === 'visit') {
+      if (b) { b.hop(ev.i); b.pulse(ev.loc); }
+      S.play(human ? 'deal' : 'hover');
+      if (ev.meets && ev.meets.length) setTimeout(() => { S.play('social'); if (b) { b.say(ev.i, `Hey ${game.players[ev.meets[0]].name}! 👋`); ev.meets.forEach(j => b.say(j, pick(['Oh hi! 😄', 'Fancy seeing you here!', 'Sit with us!']))); } }, 550);
+      if (ev.friends) setTimeout(() => { S.play('friend'); if (b) b.say(ev.i, `New friend: ${ev.friends[0]}! 🤝`, 3200); }, 700);
+    }
+    if (ev.kind === 'report' && b) b.say(ev.i, `SPI ${ev.spi.toFixed(1)} ${ev.spi >= 9 ? '🌟' : ev.spi >= 7 ? '🙂' : '😬'}`, 3000);
+    if (ev.kind === 'draft' && !human) S.play('flip');
+    const line = chatter(ev);
+    if (line && b && !(ev.meets && ev.meets.length) && !ev.friends && ev.kind !== 'report') setTimeout(() => b.say(ev.i, line), 450);
+    if (human && b && (ev.friends || (ev.kind === 'report' && ev.spi >= 9))) {
+      const bots = game.players.map((q, j) => q.bot ? j : -1).filter(j => j >= 0);
+      if (bots.length) setTimeout(() => b.say(pick(bots), pick(['👏👏', 'Nice one!', 'Teach me your ways 🙏'])), 1300);
+    }
+  }
+
   // ================= ACTIONS =================
   const A = {
     new() { ui.setup = defaultSetup(); ui.screen = 'setup'; ui.convoAnim = false; S.setMood('calm'); render(); },
@@ -827,19 +1044,20 @@
     'begin-turn'() {
       S.stopSpeech(); S.play('page');
       E.beginTurn(game); ui.placeIdx = 0; ui.tab = 'projects';
+      if (game.stage === 'player' && Table.isTogether(game)) Table.start(game);
       if (game.stage === 'player' && game.players.length === 1) ui.revealed = `${game.turn}-0`;
       save(); render();
     },
     narrate,
     reveal(d) { ui.revealed = d.key; S.play('whoosh'); save(); render(); },
     draw() {
-      const res = E.drawFriction(game); ui.justDrew = true; save(); render();
+      const res = run(() => E.drawFriction(game), { kind: 'friction', text: r => `drew "${r.card.name}"` }); if (res && res.ok === false) return toast(res.reason); ui.justDrew = true; save(); render();
       setTimeout(() => { feedback(res, app.querySelector('.flip')); if (res.time) FX.float(document.querySelector('[data-stat="Time"]'), `−${res.time} Time`, '#ffb36b'); }, 900);
     },
-    'after-friction'() { E.afterFriction(game); save(); render(); },
+    'after-friction'() { run(() => E.afterFriction(game)); save(); render(); },
     keep(d) { const k = ui.keep.ids; const i = k.indexOf(d.id); if (i >= 0) k.splice(i, 1); else k.push(d.id); S.play(i >= 0 ? 'deal' : 'social'); render(); },
     maintain() {
-      const res = E.maintain(game, ui.keep.ids); if (!res.ok) { S.play('blocked'); return toast(res.reason); }
+      const res = run(() => E.maintain(game, ui.keep.ids), { kind: 'friends', text: r => r.released && r.released.length ? `let ${r.released.length} friend${r.released.length > 1 ? 's' : ''} drift` : 'caught up with friends' }); if (!res.ok) { S.play('blocked'); return toast(res.reason); }
       save(); render(); feedback(res);
       if (res.released.length) toast(`${res.released.map(id => E.card(game, id).name).join(', ')} drifted away.`);
     },
@@ -849,22 +1067,38 @@
       const origin = el.closest('.card,.rung,.job') || el;
       const r = origin.getBoundingClientRect(); const pt = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
       const p = E.current(game);
-      const res = p.phase === 'interlude' ? E.chooseInterlude(game, d.id) : E.draft(game, d.id);
+      const inter = p.phase === 'interlude';
+      const res = run(() => inter ? E.chooseInterlude(game, d.id) : E.draft(game, d.id), { kind: inter ? 'interlude' : 'draft', text: r => (inter ? 'accepted the ' : 'took ') + (r.card.kind === 'por' ? `${r.card.name} · ${r.card.trackName}` : r.card.name) });
       if (!res.ok) { S.play('blocked'); return toast(res.reason); }
       FX.burst(pt, '#f5c451', 22); save(); render(); feedback(res, pt);
       toast(`${res.card.kind === 'por' ? res.card.name + ' · ' + res.card.trackName : res.card.name} — added to your resume`, true);
     },
-    'to-action'() { E.toAction(game); S.play('whoosh'); save(); render(); },
+    'to-action'() { const r = run(() => E.toAction(game), { kind: 'pass', text: 'is done drafting' }); if (r && r.ok === false) { S.play('blocked'); return toast(r.reason); } S.play('whoosh'); save(); render(); },
     visit(d, el) {
       const r = el.getBoundingClientRect(); const pt = { x: r.left + r.width / 2, y: r.top + 30 };
-      const res = E.visit(game, d.id); if (!res.ok) { S.play('blocked'); return toast(res.reason); }
+      const res = run(() => E.visit(game, d.id)); if (!res.ok) { S.play('blocked'); return toast(res.reason); }
       save(); render(); feedback(res, pt); FX.burst(pt, game.pack.zones[res.card.zone]?.color || '#fff', 10);
       if (res.newFriends.length) setTimeout(() => res.newFriends.forEach(showNewFriend), 600);
     },
     'end-sem'() {
       const p = E.current(game);
-      const go = () => { E.endAction(game); save(); render(); };
+      const go = () => { const r = run(() => E.endAction(game), { kind: 'report', text: r => `wrapped up the semester (SPI ${r.spi.toFixed(1)})` }); if (r && r.ok === false) { S.play('blocked'); return toast(r.reason); } save(); render(); if (r && r.ev) animateEvent(r.ev); };
       p.blocks > 0 ? confirmModal(`You still have <b>${p.blocks} Time Block${p.blocks > 1 ? 's' : ''}</b>. Unspent time is lost when the semester ends.`, go) : go();
+    },
+    'table-next'() { if (!game || !Table.allDone(game)) return; Table.finish(game); S.play('page'); ui.tLastKey = null; save(); render(); },
+    tvisit(d, el) {
+      const i = game.current;
+      if (!Table.canAct(game, i)) { S.play('blocked'); return toast(game.players[i].phase === 'action' ? 'Wait for your move — the others are moving.' : 'You are not out on campus yet.'); }
+      const r = el.getBoundingClientRect(); const pt = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      const res = Table.act(game, i, () => E.visit(game, d.id));
+      if (!res.ok) { S.play('blocked'); return toast(res.reason); }
+      save(); render(); feedback(res, pt); if (res.ev) animateEvent(res.ev);
+      if (res.newFriends && res.newFriends.length) setTimeout(() => res.newFriends.forEach(showNewFriend), 900);
+    },
+    react(d) {
+      const b = ui.board; if (!b) return; const i = viewerIndex(); b.say(i, d.v, 1800); S.play('click');
+      const others = game.players.map((q, j) => q.bot && j !== i ? j : -1).filter(j => j >= 0);
+      if (others.length && Math.random() < 0.75) setTimeout(() => b.say(pick(others), pick(REPLIES[d.v] || ['😄'])), 900);
     },
     'bot-speed'(d) { ui.botSpeed = d.v; localStorage.setItem('campusSim.botSpeed', d.v); if (ui.botTimer > 0) clearTimeout(ui.botTimer); ui.botTimer = null; if (ui.botDone && d.v !== 'watch') return A['bot-continue'](); render(); },
     'bot-skip'() { if (ui.botTimer > 0) clearTimeout(ui.botTimer); ui.botTimer = null; botTick(true); },
@@ -879,11 +1113,11 @@
       save(); render();
     },
     interlude(d, el) {
-      if (d.id === 'rest') { const res = E.chooseInterlude(game, 'rest'); save(); render(); feedback(res); return; }
+      if (d.id === 'rest') { const res = run(() => E.chooseInterlude(game, 'rest'), { kind: 'interlude', text: 'skipped the intern drive to rest' }); save(); render(); feedback(res); return; }
       A.draft(d, el);
     },
     summer(d) {
-      const res = E.chooseSummer(game, d.id); if (!res.ok) { S.play('blocked'); return toast(res.reason); }
+      const res = run(() => E.chooseSummer(game, d.id), { kind: 'summer', text: () => 'chose the summer: ' + ((game.pack.rules.summer.find(o => o.id === d.id) || {}).name || '') }); if (!res.ok) { S.play('blocked'); return toast(res.reason); }
       save(); render(); feedback(res); setTimeout(() => S.play('stamp'), 400);
     },
     'place-next'() {

@@ -408,6 +408,6 @@
     STATS, RESUME, GOALS, rand, createGame, beginTurn, startPlayer, drawFriction, afterFriction, maintenanceQuote, maintain,
     opportunities, canDraft, draft, toAction, boardLocations, canVisit, visit, friendProgress, spiFor, endAction,
     interludeOptions, chooseInterlude, summerOptions, chooseSummer, evaluatePlacement, endPlayerTurn, advanceTurn,
-    manifestoScore, checkReqs, project, card, turnInfo, narrativeFor, current, semester, isAcademic, serialize, deserialize,
+    manifestoScore, checkReqs, project, card, snapshot, turnInfo, narrativeFor, current, semester, isAcademic, serialize, deserialize,
   };
 });
