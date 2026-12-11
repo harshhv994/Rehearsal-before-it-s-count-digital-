@@ -206,4 +206,34 @@ test('together: running into someone gives +1 Social once per pair per turn', ()
   assert.equal(g.players[a].stats.Social, Math.min(10, s0 + 1 + 1));
   const wrong = T.act(g, b, () => E.visit(g, 'LOC_003')); assert.equal(wrong.ok, false, 'not your move');
 });
+console.log('Relative grading');
+const semesterWith = (g, studies) => { E.beginTurn(g); const out = []; studies.forEach((st, i) => { g.current = i; const p = g.players[i]; p.phase = 'action'; p.stats.Study = st; out.push(E.endAction(g)); }); return out; };
+test('curve: a band above the batch average is +1, a band below is −1, released when the last student finishes', () => {
+  const g = fresh(4);
+  const res = semesterWith(g, [100, 84, 70, 42]);                       // batch average 74
+  assert.equal(res[0].curve, null, 'nothing is released while others are still studying');
+  assert.ok(res[3].curve && res[3].curve.mean === 74);
+  assert.deepEqual(g.players.map(p => p.spi[0].raw), [9, 8, 7, 5]);
+  assert.deepEqual(g.players.map(p => p.spi[0].spi), [10, 8, 7, 4]);   // +1, 0, 0, −1
+  assert.deepEqual(g.players.map(p => p.cpi), [10, 8, 7, 4], 'CPI follows the curved grade');
+});
+test('curve: never above 10 or below 4, and only one band either way', () => {
+  const g = fresh(2); semesterWith(g, [130, 0]);
+  assert.deepEqual(g.players.map(p => p.spi[0].spi), [10, 4]);
+});
+test('curve: off for solo play and when the house rule is off', () => {
+  const solo = fresh(1); semesterWith(solo, [100]); assert.equal(solo.players[0].spi[0].curve, undefined);
+  const off = fresh(2, { relativeGrading: false }); semesterWith(off, [100, 20]);
+  assert.deepEqual(off.players.map(p => p.spi[0].spi), [9, 4]); assert.equal(off.players[0].spi[0].curve, undefined);
+});
+test('curve: preview shows what your Study is worth against the batch so far', () => {
+  const g = fresh(2); E.beginTurn(g); g.players[0].stats.Study = 84; g.players[1].stats.Study = 56;
+  const pv = E.curvePreview(g, g.players[0]); assert.equal(pv.mean, 70); assert.equal(pv.curve, 1); assert.equal(pv.spi, 9);
+});
+test('curve: together game curves every semester', () => {
+  const g = E.createGame(pack, B.lineup(pack, 4), { seed: 5, flow: 'together' });
+  driveTogether(g, () => { throw new Error('no humans'); });
+  for (const p of g.players) for (const e of p.spi) { assert.ok(e.curve != null, 'every semester is curved'); assert.equal(e.spi, Math.max(4, Math.min(10, e.raw + e.curve))); }
+  assert.ok(g.players.some(p => p.spi.some(e => e.curve !== 0)), 'someone moved on the curve');
+});
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

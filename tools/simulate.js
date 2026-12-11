@@ -7,7 +7,7 @@ const pack = globalThis.CAMPUS_PACKS[process.argv[3] || 'iitk'];
 const N = +process.argv[2] || 200;
 
 function playGame(seed) {
-  const g = E.createGame(pack, B.lineup(pack, 4), { seed });
+  const g = E.createGame(pack, B.lineup(pack, 4), { seed, relativeGrading: process.env.CURVE !== '0' }); // CURVE=0 turns relative grading off
   let guard = 0;
   while (g.stage !== 'gameover' && guard++ < 2000) {
     if (g.stage === 'narrative') { E.beginTurn(g); continue; }

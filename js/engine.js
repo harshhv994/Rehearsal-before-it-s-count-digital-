@@ -257,12 +257,45 @@
   function endAction(game) {
     const p = current(game);
     const study = p.stats.Study; const spi = spiFor(game, study);
-    p.spi.push({ turn: game.turn, semester: semester(game), study, spi });
-    p.cpi = round2(p.spi.reduce((a, b) => a + b.spi, 0) / p.spi.length);
+    const entry = { turn: game.turn, semester: semester(game), study, raw: spi, spi };
+    p.spi.push(entry);
+    p.cpi = cpiOf(p);
     p.stats.Study = 0;
     p.phase = 'report';
     log(game, p, `Semester ${semester(game)} SPI ${spi.toFixed(2)} · CPI ${p.cpi.toFixed(2)}`, spi >= 8 ? 'good' : spi <= 5 ? 'bad' : 'info');
-    return { study, spi, cpi: p.cpi };
+    const curve = applyCurve(game);          // the last student of the batch to finish releases everyone's curved grades
+    return { study, raw: spi, spi: entry.spi, cpi: p.cpi, curve };
+  }
+  const cpiOf = p => round2(p.spi.reduce((a, b) => a + b.spi, 0) / p.spi.length);
+
+  // House rule: relative grading (on by default with 2+ players). Grades are released once the whole batch has
+  // finished the semester. The batch's average Study sets the curve: a full grade band (rules.curve.band Study
+  // points) above the average lifts your SPI by one, a band below lowers it by one (at most rules.curve.max).
+  function curveRule(game) { return game.pack.rules.curve || { band: 14, max: 1 }; }
+  function curveActive(game) { return game.options.relativeGrading !== false && game.players.length > 1; }
+  function curveFor(game, study, mean) { const c = curveRule(game); return Math.max(-c.max, Math.min(c.max, Math.trunc((study - mean) / c.band))); }
+  function applyCurve(game) {
+    if (!curveActive(game)) return null;
+    const entries = game.players.map(p => p.spi.find(e => e.turn === game.turn));
+    if (entries.some(e => !e || e.curve != null)) return null;
+    const mean = entries.reduce((a, e) => a + e.study, 0) / entries.length;
+    const sc = game.pack.rules.spiScale; const hi = sc[0].spi, lo = sc[sc.length - 1].spi;
+    const players = game.players.map((p, i) => {
+      const e = entries[i]; const c = curveFor(game, e.study, mean);
+      e.mean = Math.round(mean); e.curve = c; e.spi = Math.max(lo, Math.min(hi, e.raw + c));
+      p.cpi = cpiOf(p);
+      if (e.spi !== e.raw) log(game, p, `Relative grading: SPI ${e.raw} → ${e.spi} (${e.study} study vs batch average ${e.mean}) · CPI ${p.cpi.toFixed(2)}`, e.spi > e.raw ? 'good' : 'bad');
+      return { i, raw: e.raw, spi: e.spi, curve: e.spi - e.raw, study: e.study };
+    });
+    return { mean: Math.round(mean), players };
+  }
+  // What a Study total would be worth right now against the rest of the batch (for previews; others may still be studying).
+  function curvePreview(game, p, study = p.stats.Study) {
+    if (!curveActive(game)) return null;
+    const vals = game.players.map(q => q === p ? study : (q.spi.find(e => e.turn === game.turn) || {}).study ?? q.stats.Study);
+    const mean = vals.reduce((a, v) => a + v, 0) / vals.length; const c = curveFor(game, study, mean);
+    const sc = game.pack.rules.spiScale; const raw = spiFor(game, study);
+    return { mean: Math.round(mean), curve: c, raw, spi: Math.max(sc[sc.length - 1].spi, Math.min(sc[0].spi, raw + c)) };
   }
   const round2 = x => Math.round(x * 100) / 100;
 
@@ -406,7 +439,7 @@
 
   return {
     STATS, RESUME, GOALS, rand, createGame, beginTurn, startPlayer, drawFriction, afterFriction, maintenanceQuote, maintain,
-    opportunities, canDraft, draft, toAction, boardLocations, canVisit, visit, friendProgress, spiFor, endAction,
+    opportunities, canDraft, draft, toAction, boardLocations, canVisit, visit, friendProgress, spiFor, endAction, applyCurve, curveActive, curveFor, curvePreview,
     interludeOptions, chooseInterlude, summerOptions, chooseSummer, evaluatePlacement, endPlayerTurn, advanceTurn,
     manifestoScore, checkReqs, project, card, snapshot, turnInfo, narrativeFor, current, semester, isAcademic, serialize, deserialize,
   };

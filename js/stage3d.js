@@ -74,7 +74,12 @@ const Stage3D = (() => {
     table.position.y = -2; table.receiveShadow = true; scene.add(table);
 
     // ----- campus board (printed top) -----
-    const bc = canvasOf(2048, 1475); { const g = bc.getContext('2d'); const W = 2048, H = 1475; const px = x => x / 1400 * W, py = y => y / 1000 * H;
+    // With a real map (packs/<id>/map.js, from OpenStreetMap) the board is the actual campus: roads, lawns, sports
+    // fields and every building, with the game's locations raised on their real footprints. Otherwise a generic board.
+    const MAP = window.CAMPUS_MAPS && window.CAMPUS_MAPS[pack.id];
+    const BW = MAP ? MAP.size.w + 3 : BOARD.w, BD = MAP ? MAP.size.d + 3 : BOARD.d;
+    const bc = canvasOf(2048, Math.round(2048 * BD / BW));
+    if (MAP) drawMapBoard(bc.getContext('2d'), bc.width, bc.height); else { const g = bc.getContext('2d'); const W = 2048, H = 1475; const px = x => x / 1400 * W, py = y => y / 1000 * H;
       g.fillStyle = '#efe2bf'; g.fillRect(0, 0, W, H);
       const lawn = g.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, W * 0.62); lawn.addColorStop(0, '#86a35e'); lawn.addColorStop(1, '#5d7a40');
       g.fillStyle = lawn; rr(g, 46, 46, W - 92, H - 92, 50); g.fill();
@@ -92,8 +97,44 @@ const Stage3D = (() => {
       g.fillStyle = '#5b4630'; g.font = 'bold 40px Georgia'; g.textAlign = 'center'; g.fillText(pack.campus.name, P.x, P.y + 14);
       g.font = 'bold 60px Georgia'; g.fillStyle = '#4a3826'; g.fillText(pack.campus.gameTitle || 'Campus Simulator', W / 2, 32 + 0);
     }
+    function drawMapBoard(g, W, H) {
+      const k = W / BW; const X = x => (x + BW / 2) * k, Y = y => (y + BD / 2) * k;
+      const poly = p => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.closePath(); };
+      g.fillStyle = '#e9dcb8'; g.fillRect(0, 0, W, H);                                     // board margin (paper)
+      const m = 1.5 * k; g.save(); g.beginPath(); g.rect(m, m, W - 2 * m, H - 2 * m); g.clip();
+      g.fillStyle = '#9fae78'; g.fillRect(0, 0, W, H);                                     // campus land: mostly green
+      let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '70,95,50' : '190,200,140'},${0.05 + r() * 0.08})`; g.beginPath(); g.arc(r() * W, r() * H, 6 + r() * 26, 0, 7); g.fill(); }
+      const FILL = { residential: '#a9a882', retail: '#cbb98f', forest: '#6c8a4e', green: '#8fae63', sports: '#cdbb8c', pitch: '#79ad58', water: '#6aa6c8' };
+      for (const a of MAP.areas) { poly(a.p); g.fillStyle = FILL[a.t] || '#999'; g.fill(); if (a.t === 'pitch') { g.strokeStyle = '#ffffffb0'; g.lineWidth = 2.5; g.stroke(); } if (a.t === 'water') { g.strokeStyle = '#4b86a8'; g.lineWidth = 3; g.stroke(); } }
+      const W_ = { major: 0.62, minor: 0.36, path: 0.16 };
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const pass of [0, 1]) for (const t of ['path', 'minor', 'major']) for (const rd of MAP.roads) {
+        if (rd.t !== t || (pass === 0 && t === 'path')) continue;
+        g.beginPath(); rd.p.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)));
+        g.strokeStyle = pass === 0 ? '#8d8466' : t === 'path' ? '#e8dfc6cc' : '#ece2c8'; g.lineWidth = W_[t] * k + (pass === 0 ? 4 : 0); g.stroke();
+      }
+      for (const b of MAP.buildings) { poly(b.p); g.fillStyle = '#00000030'; g.fill(); }        // footprints (soft contact shadow)
+      for (const l of pack.locations) {                                                     // zone-coloured glow under each game building
+        const a = MAP.anchors[l.id]; if (!a) continue; const c = a.p.reduce((s, q) => [s[0] + q[0] / a.p.length, s[1] + q[1] / a.p.length], [0, 0]);
+        const col = pack.zones[l.zone]?.color || '#888'; const gr = g.createRadialGradient(X(c[0]), Y(c[1]), 0, X(c[0]), Y(c[1]), 4.2 * k);
+        gr.addColorStop(0, col + 'cc'); gr.addColorStop(0.55, col + '55'); gr.addColorStop(1, col + '00'); g.fillStyle = gr; g.beginPath(); g.arc(X(c[0]), Y(c[1]), 4.2 * k, 0, 7); g.fill();
+      }
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const lb of MAP.labels) { g.font = 'bold 22px system-ui'; g.lineWidth = 5; g.strokeStyle = '#f4ecd8cc'; g.strokeText(lb.n, X(lb.p[0]), Y(lb.p[1]) + 0.2 * k); g.fillStyle = '#4b3a2a'; g.fillText(lb.n, X(lb.p[0]), Y(lb.p[1]) + 0.2 * k); }
+      g.restore();
+      g.strokeStyle = '#7a6448'; g.lineWidth = 6; g.strokeRect(m, m, W - 2 * m, H - 2 * m);
+      // cartouche, compass, credit
+      g.fillStyle = '#f3e9d2ee'; rr(g, m + 24, m + 24, 520, 104, 16); g.fill(); g.strokeStyle = '#7a6448'; g.lineWidth = 3; g.stroke();
+      g.textAlign = 'left'; g.fillStyle = '#3b2c1e'; g.font = 'bold 44px Georgia'; g.fillText(pack.campus.name, m + 48, m + 62);
+      g.font = 'italic 24px Georgia'; g.fillStyle = '#6b5a48'; g.fillText('the real campus, from OpenStreetMap', m + 48, m + 102);
+      const cx0 = W - m - 80, cy0 = m + 86; g.fillStyle = '#f3e9d2ee'; g.beginPath(); g.arc(cx0, cy0, 50, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#b3261e'; g.beginPath(); g.moveTo(cx0, cy0 - 38); g.lineTo(cx0 + 14, cy0 + 6); g.lineTo(cx0 - 14, cy0 + 6); g.closePath(); g.fill();
+      g.fillStyle = '#3b2c1e'; g.font = 'bold 26px Georgia'; g.textAlign = 'center'; g.fillText('N', cx0, cy0 + 28);
+      g.font = '20px system-ui'; g.textAlign = 'right'; g.fillStyle = '#3b2c1ecc'; g.fillText(MAP.attribution, W - m - 16, H - m - 18);
+    }
     const boardTop = new T.MeshStandardMaterial({ map: tex(bc), roughness: 0.9 }); const edge = new T.MeshStandardMaterial({ color: 0x2f241b, roughness: 0.9 });
-    const board = new T.Mesh(new T.BoxGeometry(BOARD.w, BOARD.h, BOARD.d), [edge, edge, boardTop, edge, edge, edge]);
+    const board = new T.Mesh(new T.BoxGeometry(BW, BOARD.h, BD), [edge, edge, boardTop, edge, edge, edge]);
     board.position.y = BOARD.h / 2; board.receiveShadow = true; board.castShadow = true; scene.add(board);
 
     // ----- buildings -----
@@ -106,8 +147,79 @@ const Stage3D = (() => {
       g.fillStyle = '#c9c3b8'; for (let y = 0; y < 256; y += 64) g.fillRect(0, y, 256, 8);    // concrete floor bands
       g.fillStyle = '#c9c3b8'; for (let x = 0; x < 256; x += 64) g.fillRect(x, 0, 6, 256);
       for (let y = 16; y < 256; y += 64) for (let x = 14; x < 256; x += 64) { g.fillStyle = '#1d2a33'; g.fillRect(x, y, 36, 34); g.fillStyle = 'rgba(255,220,150,.35)'; g.fillRect(x + 3, y + 3, 14, 28); }
-      g.fillStyle = col; g.globalAlpha = 0.28; g.fillRect(0, 0, 256, 256); g.globalAlpha = 1;
+      g.fillStyle = col; g.globalAlpha = MAP ? 0.42 : 0.28; g.fillRect(0, 0, 256, 256); g.globalAlpha = 1;
       const t = tex(c); t.wrapS = t.wrapT = T.RepeatWrapping; return (wallTex[zone] = t);
+    }
+    // Walls after the real buildings: each style draws one 256px tile covering 6 table units.
+    const styleTex = {};
+    function styleWall(style) {
+      if (styleTex[style]) return styleTex[style];
+      const c = canvasOf(256, 256); const g = c.getContext('2d');
+      const brick = (x0, y0, w, h, hue = 12) => { g.fillStyle = '#8e4630'; g.fillRect(x0, y0, w, h); for (let y = y0; y < y0 + h; y += 8) for (let x = x0 + ((y / 8) % 2 ? -8 : 0); x < x0 + w; x += 16) { g.fillStyle = `hsl(${hue},${36 + (x * 7 + y) % 12}%,${30 + ((x + y * 3) % 10)}%)`; g.fillRect(Math.max(x0, x + 1), y + 1, Math.min(14, x0 + w - x - 1), Math.min(6, y0 + h - y - 1)); } };
+      const win = (x, y, w, h, lit = 0.3) => { g.fillStyle = '#1f2b33'; g.fillRect(x, y, w, h); g.fillStyle = `rgba(255,214,150,${lit})`; g.fillRect(x + 2, y + 2, w * 0.45, h - 4); };
+      if (style === 'kanvinde' || style === 'lhc' || style === 'library' || style === 'workshop') {
+        // Kanvinde: exposed concrete frame (columns + floor beams) with brick infill and deep-set windows
+        g.fillStyle = '#b9b3a8'; g.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y += 64) for (let x = 0; x < 256; x += 64) { brick(x + 8, y + 12, 48, 52); if (style !== 'workshop') win(x + 14, y + 24, 36, style === 'lhc' ? 16 : 26, 0.25); }
+        g.fillStyle = '#a8a196'; for (let y = 0; y < 256; y += 64) g.fillRect(0, y, 256, 12);
+        g.fillStyle = '#cfc9bd'; for (let x = 0; x < 256; x += 64) g.fillRect(x, 0, 8, 256);
+      } else if (style === 'hall' ) {
+        brick(0, 0, 256, 256, 10);
+        for (let y = 0; y < 256; y += 64) { g.fillStyle = '#e8e1d2'; g.fillRect(0, y + 44, 256, 10); g.fillStyle = '#00000022'; g.fillRect(0, y + 54, 256, 6); for (let x = 6; x < 256; x += 32) win(x, y + 12, 18, 28, 0.45); }
+      } else if (style === 'glass' || style === 'modern') {
+        g.fillStyle = style === 'glass' ? '#3d6b86' : '#e9e6df'; g.fillRect(0, 0, 256, 256);
+        if (style === 'glass') { for (let y = 0; y < 256; y += 32) for (let x = 0; x < 256; x += 32) { g.fillStyle = `hsl(203,${38 + (x + y) % 15}%,${36 + ((x * 3 + y) % 22)}%)`; g.fillRect(x + 2, y + 2, 28, 28); } g.fillStyle = '#ffffff40'; g.beginPath(); g.moveTo(0, 256); g.lineTo(90, 0); g.lineTo(130, 0); g.lineTo(40, 256); g.fill(); }
+        else for (let y = 0; y < 256; y += 64) { g.fillStyle = '#2c4a5c'; g.fillRect(0, y + 18, 256, 30); g.fillStyle = '#8fb3c788'; for (let x = 0; x < 256; x += 24) g.fillRect(x + 2, y + 20, 20, 26); }
+      } else if (style === 'clinic') {
+        g.fillStyle = '#f1efe9'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 64) { g.fillStyle = '#1e8a84'; g.fillRect(0, y + 54, 256, 6); for (let x = 10; x < 256; x += 40) win(x, y + 14, 24, 30, 0.2); }
+      } else if (style === 'sac') {
+        g.fillStyle = '#bfb6a6'; g.fillRect(0, 0, 256, 256); const cols = ['#e2574c', '#f2b134', '#3fa7d6', '#7c3aed', '#59c36a'];
+        for (let i = 0; i < 18; i++) { g.fillStyle = cols[i % 5]; g.globalAlpha = 0.85; g.beginPath(); g.arc((i * 47) % 256, 150 + ((i * 31) % 60), 14 + (i * 7) % 18, 0, 7); g.fill(); } g.globalAlpha = 1;
+        for (let x = 8; x < 256; x += 42) win(x, 26, 28, 40, 0.4);
+      } else if (style === 'gym') {
+        g.fillStyle = '#d7d0c2'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#9aa7ad'; for (let x = 0; x < 256; x += 16) g.fillRect(x, 0, 3, 256); g.fillStyle = '#2b3a44'; g.fillRect(0, 30, 256, 40);
+      } else if (style === 'cafe') {
+        brick(0, 0, 256, 256, 22); for (let x = 0; x < 256; x += 64) win(x + 6, 120, 52, 110, 0.55);
+        for (let x = 0; x < 256; x += 32) { g.fillStyle = (x / 32) % 2 ? '#f4efe2' : '#7a1f1f'; g.fillRect(x, 70, 32, 40); }
+      } else return zoneWall('_');
+      const t = tex(c); t.wrapS = t.wrapT = T.RepeatWrapping; return (styleTex[style] = t);
+    }
+    // The shapes that make a building recognisable, added to its body so they rise and sink with it.
+    function decorate(style, body, p, h, roofMat) {
+      const xs = p.map(q => q[0]), zs = p.map(q => q[1]); const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+      const w = x1 - x0, d = z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, along = w >= d;
+      const concrete = new T.MeshStandardMaterial({ color: 0xc4beb2, roughness: 0.9 }); const add = (m) => { m.castShadow = m.receiveShadow = true; m.userData = body.userData; body.add(m); pickables.push(m); return m; };
+      if (style === 'library') {          // the Kelkar Library's upper floors are far bigger than its ground floor
+        const sh = new T.Shape(p.map(([x, z]) => new T.Vector2(mx + (x - mx) * 1.22, -(mz + (z - mz) * 1.22))));
+        const g = new T.ExtrudeGeometry(sh, { depth: h * 0.45, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
+        const m = add(new T.Mesh(g, [roofMat, new T.MeshStandardMaterial({ map: styleWall('library').clone(), roughness: 0.85 })])); m.position.y = h * 0.55; m.material[1].map.repeat.set(1 / 6, 1 / 6); m.material[1].map.needsUpdate = true;
+        add(new T.Mesh(new T.BoxGeometry(w * 1.24, 0.25, d * 1.24), concrete)).position.set(mx, h * 0.55, mz);
+      } else if (style === 'lhc') {       // long concrete fins along the lecture halls
+        const n = Math.max(3, Math.round((along ? w : d) / 0.9)); const fin = new T.BoxGeometry(along ? 0.1 : 0.28, h * 0.92, along ? 0.28 : 0.1);
+        for (let i = 0; i <= n; i++) for (const side of [-1, 1]) { const t = i / n; add(new T.Mesh(fin, concrete)).position.set(along ? x0 + t * w : mx + side * (w / 2 + 0.1), h * 0.46, along ? mz + side * (d / 2 + 0.1) : z0 + t * d); }
+      } else if (style === 'gym') {       // vaulted roof over the court
+        const r = (along ? d : w) / 2; const g = new T.CylinderGeometry(r, r, along ? w : d, 20, 1, false, 0, Math.PI); g.rotateZ(Math.PI / 2); if (!along) g.rotateY(Math.PI / 2);
+        const m = add(new T.Mesh(g, new T.MeshStandardMaterial({ color: 0x8fa3ad, roughness: 0.5, metalness: 0.35 }))); m.scale.y = 0.55; m.position.set(mx, h, mz); if (along) m.rotation.x = Math.PI / 2; else m.rotation.z = -Math.PI / 2;
+      } else if (style === 'workshop') {  // sawtooth factory roof
+        const n = Math.max(2, Math.round((along ? w : d) / 1.6)); const L = (along ? w : d) / n, tooth = new T.Shape([new T.Vector2(0, 0), new T.Vector2(L, 0), new T.Vector2(L, 1.2)]);
+        const tg = new T.ExtrudeGeometry(tooth, { depth: along ? d : w, bevelEnabled: false });
+        for (let i = 0; i < n; i++) { const m = add(new T.Mesh(tg, [new T.MeshStandardMaterial({ color: 0x9aa0a3, roughness: 0.6 }), new T.MeshStandardMaterial({ color: 0x5d7e93, roughness: 0.3 })])); if (along) m.position.set(x0 + i * L, h, z0); else { m.rotation.y = -Math.PI / 2; m.position.set(x0, h, z0 + i * L); } }
+      } else if (style === 'oat') {       // open-air amphitheatre: stepped seating around a stage
+        const R = Math.min(w, d) * 0.62 + 1.2, prof = []; const steps = 5;
+        prof.push(new T.Vector2(R * 0.32, 0.05)); for (let i = 0; i < steps; i++) { const r = R * (0.32 + 0.68 * i / steps), y = 0.15 + i * 0.42; prof.push(new T.Vector2(r, y), new T.Vector2(r + R * 0.68 / steps, y)); }
+        prof.push(new T.Vector2(R, 0.05));
+        const m = add(new T.Mesh(new T.LatheGeometry(prof, 24, 0, Math.PI), new T.MeshStandardMaterial({ color: 0xbdb5a5, roughness: 0.95, side: T.DoubleSide }))); m.position.set(mx, 0.25, mz);
+        add(new T.Mesh(new T.CylinderGeometry(R * 0.3, R * 0.3, 0.5, 20, 1, false, Math.PI, Math.PI), new T.MeshStandardMaterial({ color: 0x6b4a32, roughness: 0.7 }))).position.set(mx, 0.25, mz);
+      } else if (style === 'hall') {      // hostel water tank on the roof
+        add(new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 0.9, 12), new T.MeshStandardMaterial({ color: 0x3b3f44, roughness: 0.6 }))).position.set(mx + w * 0.25, h + 0.45, mz);
+      } else if (style === 'clinic') {    // red cross on the roof
+        const c = canvasOf(64, 64); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#d32f2f'; g.fillRect(24, 8, 16, 48); g.fillRect(8, 24, 48, 16);
+        const m = add(new T.Mesh(new T.PlaneGeometry(Math.min(w, d) * 0.6, Math.min(w, d) * 0.6), new T.MeshStandardMaterial({ map: tex(c) }))); m.rotation.x = -Math.PI / 2; m.position.set(mx, h + 0.03, mz);
+      } else if (style === 'cafe') {      // striped awning
+        add(new T.Mesh(new T.BoxGeometry(w + 0.8, 0.15, 0.9), new T.MeshStandardMaterial({ color: 0x7a1f1f }))).position.set(mx, h * 0.55, z1 + 0.4);
+      } else if (style === 'glass' || style === 'modern') {   // thin white roof slab overhang
+        add(new T.Mesh(new T.BoxGeometry(w + 0.6, 0.22, d + 0.6), new T.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.6 }))).position.set(mx, h + 0.11, mz);
+      }
     }
     function label(text, { w = 512, h = 96, font = 'bold 44px system-ui', bg = 'rgba(15,10,8,.82)', fg = '#fff', scale = 11 } = {}) {
       const c = canvasOf(w, h); const g = c.getContext('2d');
@@ -115,43 +227,136 @@ const Stage3D = (() => {
       draw(text);
       const m = new T.SpriteMaterial({ map: tex(c), transparent: true, depthWrite: false });
       const s = new T.Sprite(m); s.scale.set(scale, scale * h / w, 1);
-      s.userData.set = (t) => { if (s.userData.text === t) return; s.userData.text = t; draw(t); m.map.needsUpdate = true; }; s.userData.text = text;
+      s.userData.set = (t) => { if (s.userData.text === t) return; s.userData.text = t; draw(t); m.map.needsUpdate = true; wake(); }; s.userData.text = text;
       return s;
     }
-    const buildings = {}; const pickables = [];
-    for (const l of pack.locations) {
-      const b = L.B[l.id]; const p = toXZ(b.x, b.y); const s = b.size * S; const h = b.h * S;
-      const col = new T.Color(pack.zones[l.zone]?.color || '#888888');
-      const grp = new T.Group(); grp.position.set(p.x, BOARD.h, p.z); scene.add(grp);
-      const wt = zoneWall(l.zone).clone(); wt.needsUpdate = true; wt.repeat.set(s / 8, h / 8);
-      const wall = new T.MeshStandardMaterial({ map: wt, roughness: 0.85 });
-      const roofMat = new T.MeshStandardMaterial({ color: col.clone().lerp(new T.Color(0xd8d2c4), 0.55), roughness: 0.7, emissive: new T.Color(0xffc24a), emissiveIntensity: 0 });
-      const body = new T.Mesh(new T.BoxGeometry(s, h, s), [wall, wall, roofMat, wall, wall, wall]);
-      body.position.y = h / 2; body.castShadow = body.receiveShadow = true; body.userData = { type: 'loc', id: l.id }; grp.add(body); pickables.push(body);
-      const parapet = new T.Mesh(new T.BoxGeometry(s + 0.7, 0.5, s + 0.7), roofMat); parapet.position.y = h + 0.25; parapet.castShadow = true; parapet.userData = body.userData; grp.add(parapet); pickables.push(parapet);
-      const artMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
-      if (l.art) { const t = loader.load(l.art, wake); t.colorSpace = T.SRGBColorSpace; artMat.map = t; } else artMat.color = col;
-      const art = new T.Mesh(new T.PlaneGeometry(s * 0.8, s * 0.8), artMat); art.rotation.x = -Math.PI / 2; art.position.y = h + 0.52; art.receiveShadow = true; art.userData = body.userData; grp.add(art); pickables.push(art);
-      const name = label(l.name, { scale: 12 }); name.position.y = h + 4.2; grp.add(name);
-      const badge = label('', { w: 256, h: 80, font: 'bold 40px system-ui', bg: 'rgba(124,58,237,.9)', scale: 4.6 }); badge.position.set(0, h + 7.4, 0); badge.visible = false; grp.add(badge);
-      buildings[l.id] = { grp, body, roofMat, art, name, badge, h, s, k: 1, kGoal: 1, loc: l };
+    // Extrude a footprint (table units, +y = south) into a mesh standing on the board, base at y = 0.
+    function extrude(p, h, cx = 0, cz = 0) {
+      const sh = new T.Shape(p.map(([x, y]) => new T.Vector2(x - cx, -(y - cz))));
+      const g = new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2); return g;
     }
+    // A signpost above a game building: card art and name, drawn again when the building unlocks.
+    function sign(l, col) {
+      const c = canvasOf(256, 300); const g = c.getContext('2d'); const t = tex(c);
+      const draw = (locked, im) => {
+        g.clearRect(0, 0, 256, 300); g.fillStyle = locked ? '#3a3530' : '#1d1611'; rr(g, 6, 6, 244, 288, 22); g.fill();
+        g.lineWidth = 9; g.strokeStyle = locked ? '#77706a' : col; g.stroke();
+        if (im) { g.save(); rr(g, 20, 20, 216, 170, 14); g.clip(); coverDraw(g, im, 20, 20, 216, 170); if (locked) { g.fillStyle = '#000a'; g.fillRect(20, 20, 216, 170); } g.restore(); }
+        else { g.fillStyle = col + '66'; rr(g, 20, 20, 216, 170, 14); g.fill(); g.font = `90px ${EMOJI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(l.icon || '📍', 128, 108); }
+        if (locked) { g.font = `64px ${EMOJI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('🔒', 128, 98); }
+        g.fillStyle = locked ? '#bdb5ad' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        const words = (locked ? `Sem ${l.unlock} · ${l.name}` : l.name).split(' '); const lines = []; let ln = ''; g.font = 'bold 30px system-ui';
+        for (const w of words) { if (ln && g.measureText(ln + ' ' + w).width > 222) { lines.push(ln); ln = w; } else ln = ln ? ln + ' ' + w : w; } lines.push(ln);
+        const ls = lines.slice(0, 2); if (ls.length === 1) g.fillText(ls[0], 128, 248); else { g.font = 'bold 26px system-ui'; ls.forEach((s, i) => g.fillText(s, 128, 230 + i * 32)); }
+        t.needsUpdate = true; wake();
+      };
+      let im = null, locked = false; draw(false, null); withImage(l.art, x => { im = x; draw(locked, im); });
+      const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.center.set(0.5, 0); s.scale.set(4.3, 5.04, 1); s.renderOrder = 2;
+      s.userData.lock = v => { if (v === locked) return; locked = v; draw(locked, im); };
+      return s;
+    }
+    const buildings = {}; const pickables = []; let plaza;
+    if (MAP) {
+      // every other building, merged into one mesh (one draw call)
+      const pos = [], nor = [], colr = []; const tint = new T.Color(); let sd = 9; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      const BASE = { r: 0xa8634a, u: 0xcdbfa8, o: 0xbdb3a2 };
+      for (const b of MAP.buildings) {
+        let geo; try { geo = extrude(b.p, 0.8 + b.lv * 0.5); } catch (e) { continue; }
+        const pa = geo.attributes.position.array, na = geo.attributes.normal.array;
+        tint.set(BASE[b.k] || BASE.o).offsetHSL(0, (r() - 0.5) * 0.06, (r() - 0.5) * 0.08);
+        for (let i = 0; i < pa.length; i += 3) { pos.push(pa[i], pa[i + 1] + BOARD.h, pa[i + 2]); nor.push(na[i], na[i + 1], na[i + 2]); const top = na[i + 1] > 0.9; colr.push(top ? tint.r * 0.82 : tint.r, top ? tint.g * 0.82 : tint.g, top ? tint.b * 0.82 : tint.b); }
+        geo.dispose();
+      }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(colr, 3));
+      const town = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })); town.castShadow = town.receiveShadow = true; scene.add(town);
+      // the game's buildings, on their real footprints (small ones enlarged so they stay clickable)
+      const placed = [];
+      const locs = pack.locations.filter(l => MAP.anchors[l.id]).sort((a, b) => MAP.anchors[a.id].p[0][0] - MAP.anchors[b.id].p[0][0]);
+      for (const l of locs) {
+        let p = MAP.anchors[l.id].p; const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...ys) + Math.max(...ys)) / 2;
+        const sx = Math.max(1, 3.4 / (Math.max(...xs) - Math.min(...xs))), sz = Math.max(1, 3.4 / (Math.max(...ys) - Math.min(...ys)));
+        p = p.map(([x, y]) => [cx + (x - cx) * sx, cz + (y - cz) * sz]);
+        const st = l.style; const h = st === 'oat' ? 2.4 : 3 + (l.cost.Time || 1) * 0.55;   // low and wide like the real 3–4 storey campus, a little taller than its neighbours
+        const col =pack.zones[l.zone]?.color || '#888888';
+        const grp = new T.Group(); grp.position.set(cx, BOARD.h, cz); scene.add(grp);
+        const wt = (st ? styleWall(st) : zoneWall(l.zone)).clone(); wt.needsUpdate = true; wt.repeat.set(1 / 6, 1 / 6);
+        const wall = new T.MeshStandardMaterial({ map: wt, roughness: 0.85 });
+        // the roof keeps the zone colour, so you can still tell the zones apart from above
+        const roofMat = new T.MeshStandardMaterial({ color: new T.Color(col).lerp(new T.Color(0xf2ece0), 0.35), roughness: 0.7, emissive: new T.Color(0xffc24a), emissiveIntensity: 0 });
+        const body = new T.Mesh(extrude(p, st === 'oat' ? 0.5 : st === 'library' ? h * 0.56 : h, cx, cz), [roofMat, wall]); body.castShadow = body.receiveShadow = true; body.userData = { type: 'loc', id: l.id }; grp.add(body); pickables.push(body);
+        if (st) decorate(st, body, p.map(([x, y]) => [x - cx, y - cz]), h, roofMat);
+        // stack signs so neighbours in the dense academic area do not cover each other
+        let lvl = 0; while (placed.some(q => q.lvl === lvl && Math.abs(q.x - cx) < 4.6 && Math.abs(q.z - cz) < 7)) lvl++;
+        placed.push({ x: cx, z: cz, lvl }); const off = 1.4 + lvl * 5.6;
+        const sg = sign(l, col); sg.userData.type = 'loc'; sg.userData.id = l.id; grp.add(sg); pickables.push(sg);
+        const post = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, off, 6), new T.MeshBasicMaterial({ color: new T.Color(col) })); grp.add(post);
+        const badge = label('', { w: 256, h: 80, font: 'bold 40px system-ui', bg: 'rgba(124,58,237,.9)', scale: 4.2 }); badge.visible = false; grp.add(badge);
+        buildings[l.id] = { grp, body, roofMat, badge, h, k: 1, kGoal: 1, loc: l, base: 0,
+          tops: [[sg, off], [post, off / 2], [badge, off + 5.6]],
+          setLocked: v => sg.userData.lock(v) };
+      }
+      const home = MAP.anchors.LOC_009 ? buildings.LOC_009 : Object.values(buildings)[0];
+      plaza = { x: home ? home.grp.position.x : 0, z: home ? home.grp.position.z + 3.2 : 0 };
+      // trees: lawns and woods first, then scattered over open ground (instanced: two draw calls)
+      const inPoly = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+      const boxes = MAP.buildings.map(b => { const xs = b.p.map(q => q[0]), ys = b.p.map(q => q[1]); return [Math.min(...xs) - 0.6, Math.max(...xs) + 0.6, Math.min(...ys) - 0.6, Math.max(...ys) + 0.6]; })
+        .concat(Object.values(MAP.anchors).map(a => { const xs = a.p.map(q => q[0]), ys = a.p.map(q => q[1]); return [Math.min(...xs) - 2, Math.max(...xs) + 2, Math.min(...ys) - 2, Math.max(...ys) + 2]; }));
+      const blocked = (x, y) => boxes.some(b => x > b[0] && x < b[1] && y > b[2] && y < b[3]) || MAP.areas.some(a => (a.t === 'pitch' || a.t === 'water') && inPoly(x, y, a.p));
+      const spots = [];
+      for (const a of MAP.areas) if (a.t === 'forest' || a.t === 'green') {
+        const xs = a.p.map(q => q[0]), ys = a.p.map(q => q[1]); const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        const n = Math.min(40, Math.ceil((x1 - x0) * (y1 - y0) / (a.t === 'forest' ? 6 : 14)));
+        for (let i = 0; i < n * 3 && spots.length < 420; i++) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0); if (inPoly(x, y, a.p) && !blocked(x, y) && Math.abs(x) < BW / 2 - 1 && Math.abs(y) < BD / 2 - 1) spots.push([x, y]); if (spots.length >= 420) break; }
+      }
+      for (let i = 0; i < 2500 && spots.length < 620; i++) { const x = (r() - 0.5) * (BW - 4), y = (r() - 0.5) * (BD - 4); if (!blocked(x, y)) spots.push([x, y]); }
+      const trunkI = new T.InstancedMesh(new T.CylinderGeometry(0.12, 0.16, 0.9, 5), new T.MeshStandardMaterial({ color: 0x5a3b22 }), spots.length);
+      const crownI = new T.InstancedMesh(new T.IcosahedronGeometry(0.85, 0), new T.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), spots.length);
+      const mtx = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), v = new T.Vector3(), cc = new T.Color();
+      spots.forEach(([x, y], i) => {
+        const s = 0.7 + r() * 0.8;
+        mtx.compose(v.set(x, BOARD.h + 0.45 * s, y), q, sc.set(s, s, s)); trunkI.setMatrixAt(i, mtx);
+        q.setFromAxisAngle(v.set(0, 1, 0), r() * 6); mtx.compose(v.set(x, BOARD.h + 1.35 * s, y), q, sc.set(s, s * (0.9 + r() * 0.5), s)); crownI.setMatrixAt(i, mtx); q.identity();
+        crownI.setColorAt(i, cc.setHSL(0.24 + r() * 0.08, 0.38 + r() * 0.15, 0.27 + r() * 0.1));
+      });
+      for (const m of [trunkI, crownI]) { m.castShadow = true; scene.add(m); }
+    } else {
+      for (const l of pack.locations) {
+        const b = L.B[l.id]; const p = toXZ(b.x, b.y); const s = b.size * S; const h = b.h * S;
+        const col = new T.Color(pack.zones[l.zone]?.color || '#888888');
+        const grp = new T.Group(); grp.position.set(p.x, BOARD.h, p.z); scene.add(grp);
+        const wt = zoneWall(l.zone).clone(); wt.needsUpdate = true; wt.repeat.set(s / 8, h / 8);
+        const wall = new T.MeshStandardMaterial({ map: wt, roughness: 0.85 });
+        const roofMat = new T.MeshStandardMaterial({ color: col.clone().lerp(new T.Color(0xd8d2c4), 0.55), roughness: 0.7, emissive: new T.Color(0xffc24a), emissiveIntensity: 0 });
+        const body = new T.Mesh(new T.BoxGeometry(s, h, s), [wall, wall, roofMat, wall, wall, wall]);
+        body.position.y = h / 2; body.castShadow = body.receiveShadow = true; body.userData = { type: 'loc', id: l.id }; grp.add(body); pickables.push(body);
+        const parapet = new T.Mesh(new T.BoxGeometry(s + 0.7, 0.5, s + 0.7), roofMat); parapet.position.y = h + 0.25; parapet.castShadow = true; parapet.userData = body.userData; grp.add(parapet); pickables.push(parapet);
+        const artMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+        if (l.art) { const t = loader.load(l.art, wake); t.colorSpace = T.SRGBColorSpace; artMat.map = t; } else artMat.color = col;
+        const art = new T.Mesh(new T.PlaneGeometry(s * 0.8, s * 0.8), artMat); art.rotation.x = -Math.PI / 2; art.position.y = h + 0.52; art.receiveShadow = true; art.userData = body.userData; grp.add(art); pickables.push(art);
+        const name = label(l.name, { scale: 12 }); name.position.y = h + 4.2; grp.add(name);
+        const badge = label('', { w: 256, h: 80, font: 'bold 40px system-ui', bg: 'rgba(124,58,237,.9)', scale: 4.6 }); badge.position.set(0, h + 7.4, 0); badge.visible = false; grp.add(badge);
+        buildings[l.id] = { grp, body, roofMat, badge, h, k: 1, kGoal: 1, loc: l, base: 0.5,
+          tops: [[parapet, 0.25], [art, 0.52], [name, 4.2], [badge, 7.4]],
+          setLocked: v => { art.visible = !v; name.userData.set(v ? `🔒 Sem ${l.unlock} · ${l.name}` : l.name); name.material.opacity = v ? 0.55 : 1; } };
+      }
 
-    // ----- trees & plaza -----
-    const plaza = toXZ(700, 480);
-    const disc = new T.Mesh(new T.CylinderGeometry(6, 6.4, 0.6, 40), new T.MeshStandardMaterial({ color: 0xdccba0, roughness: 0.8 })); disc.position.set(plaza.x, BOARD.h + 0.3, plaza.z); disc.receiveShadow = true; scene.add(disc);
-    const fountain = new T.Mesh(new T.CylinderGeometry(1.6, 2, 1.6, 24), new T.MeshStandardMaterial({ color: 0x9fb7c9, roughness: 0.3, metalness: 0.1 })); fountain.position.set(plaza.x, BOARD.h + 1.2, plaza.z); fountain.castShadow = true; scene.add(fountain);
-    const trunkM = new T.MeshStandardMaterial({ color: 0x5a3b22 }); const leafM = [0x3f6b34, 0x4d7d3a, 0x355e2e].map(c => new T.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true }));
-    { let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; let n = 0;
-      for (let k = 0; n < 34 && k < 800; k++) {
-        const x = 30 + r() * 1340, y = 30 + r() * 940;
-        if (Object.values(L.zones).some(z => x > z.x0 - 25 && x < z.x1 + 25 && y > z.y0 - 25 && y < z.y1 + 25) || Math.hypot(x - 700, y - 480) < 150) continue;
-        const p = toXZ(x, y); const sc = 0.7 + r() * 0.6; n++;
-        const tr = new T.Group(); tr.position.set(p.x, BOARD.h, p.z); tr.scale.setScalar(sc); scene.add(tr);
-        const trunk = new T.Mesh(new T.CylinderGeometry(0.35, 0.45, 2.2, 6), trunkM); trunk.position.y = 1.1; trunk.castShadow = true; tr.add(trunk);
-        const c1 = new T.Mesh(new T.ConeGeometry(2.2, 3.6, 7), leafM[n % 3]); c1.position.y = 3.4; c1.castShadow = true; tr.add(c1);
-        const c2 = new T.Mesh(new T.ConeGeometry(1.6, 2.8, 7), leafM[(n + 1) % 3]); c2.position.y = 5.1; c2.castShadow = true; tr.add(c2);
-      } }
+      // ----- trees & plaza -----
+      plaza = toXZ(700, 480);
+      const disc = new T.Mesh(new T.CylinderGeometry(6, 6.4, 0.6, 40), new T.MeshStandardMaterial({ color: 0xdccba0, roughness: 0.8 })); disc.position.set(plaza.x, BOARD.h + 0.3, plaza.z); disc.receiveShadow = true; scene.add(disc);
+      const fountain = new T.Mesh(new T.CylinderGeometry(1.6, 2, 1.6, 24), new T.MeshStandardMaterial({ color: 0x9fb7c9, roughness: 0.3, metalness: 0.1 })); fountain.position.set(plaza.x, BOARD.h + 1.2, plaza.z); fountain.castShadow = true; scene.add(fountain);
+      const trunkM = new T.MeshStandardMaterial({ color: 0x5a3b22 }); const leafM = [0x3f6b34, 0x4d7d3a, 0x355e2e].map(c => new T.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true }));
+      { let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; let n = 0;
+        for (let k = 0; n < 34 && k < 800; k++) {
+          const x = 30 + r() * 1340, y = 30 + r() * 940;
+          if (Object.values(L.zones).some(z => x > z.x0 - 25 && x < z.x1 + 25 && y > z.y0 - 25 && y < z.y1 + 25) || Math.hypot(x - 700, y - 480) < 150) continue;
+          const p = toXZ(x, y); const sc = 0.7 + r() * 0.6; n++;
+          const tr = new T.Group(); tr.position.set(p.x, BOARD.h, p.z); tr.scale.setScalar(sc); scene.add(tr);
+          const trunk = new T.Mesh(new T.CylinderGeometry(0.35, 0.45, 2.2, 6), trunkM); trunk.position.y = 1.1; trunk.castShadow = true; tr.add(trunk);
+          const c1 = new T.Mesh(new T.ConeGeometry(2.2, 3.6, 7), leafM[n % 3]); c1.position.y = 3.4; c1.castShadow = true; tr.add(c1);
+          const c2 = new T.Mesh(new T.ConeGeometry(1.6, 2.8, 7), leafM[(n + 1) % 3]); c2.position.y = 5.1; c2.castShadow = true; tr.add(c2);
+        } }
+    }
 
     // ----- decks -----
     function cardBack(title, icon, col) {
@@ -272,6 +477,11 @@ const Stage3D = (() => {
       mat: { tx: 0, ty: 0, tz: 44, dist: 84, pol: 0.62, az: 0 },
       deck: { tx: -44, ty: 0, tz: 50, dist: 66, pol: 0.68, az: 0.22 },
     };
+    if (MAP) {     // frame the game's buildings, which sit in the middle of the real campus
+      const ps = Object.values(buildings).map(b => b.grp.position); const xs = ps.map(p => p.x), zs = ps.map(p => p.z);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+      PRESET.campus = { tx: (x0 + x1) / 2, ty: 0, tz: (z0 + z1) / 2 + 2, dist: Math.max(60, Math.max(x1 - x0, (z1 - z0) * 0.95) * 1.4 + 14), pol: 0.6, az: 0 };
+    }
     const cam = { ...PRESET.overview }; const goal = { ...PRESET.overview }; let viewName = 'overview'; let inset = 0;
     function placeCamera() {
       const sp = Math.sin(cam.pol);
@@ -364,13 +574,12 @@ const Stage3D = (() => {
       const academic = game.stage === 'player' && Engine.isAcademic(game);
       // buildings
       for (const [id, b] of Object.entries(buildings)) {
-        const locked = b.loc.unlock > sem; b.kGoal = locked ? 0.08 : 1; b.art.visible = !locked;
+        const locked = b.loc.unlock > sem; b.kGoal = locked ? (MAP ? 0.3 : 0.08) : 1; b.setLocked(locked);
+        if (!b.seen) { b.seen = true; b.k = b.kGoal; }      // no sinking animation when the table first appears
         b.can = !locked && canMove && vp && vp.phase === 'action' && Engine.canVisit(game, id, vp).ok;
         const fr = vp ? game.pack.friends.find(f => f.trigger === id && !vp.network.includes(f.id) && sem >= f.semStart && sem <= f.semEnd) : null;
         const prog = fr ? (vp.visits[id] || 0) : 0;
         b.badge.visible = !!(fr && prog > 0); if (b.badge.visible) b.badge.userData.set(`👥 ${prog}/${fr.visits}`);
-        b.name.userData.set(locked ? `🔒 Sem ${b.loc.unlock} · ${b.loc.name}` : b.loc.name);
-        b.name.material.opacity = locked ? 0.55 : 1;
       }
       fricDeck.userData.active = deckActive;
       // pawns
@@ -444,11 +653,16 @@ const Stage3D = (() => {
             flyCard(c, fricBack, fricDeck, mt.g, local, 0, () => { if (mt.fric === holder) holder.m = placeCardOnMat(mt, fid, local, 0); }); }
         }
         // report: a grade sheet rises over the mat
-        if (p.spi.length > mt.spiN) {
-          const r = p.spi[p.spi.length - 1]; const s = label(`SPI ${r.spi.toFixed(1)}`, { w: 400, h: 140, font: 'bold 84px Georgia', bg: 'rgba(246,239,226,.96)', fg: '#b3261e', scale: 9 });
+        const rise = (text, fg, w = 400, delay = 0) => setTimeout(() => {
+          const s = label(text, { w, h: 140, font: 'bold 84px Georgia', bg: 'rgba(246,239,226,.96)', fg, scale: 9 * w / 400 });
           const base = mt.g.localToWorld(new T.Vector3(cx(140), 2, cz(120))); s.position.copy(base); scene.add(s);
           tween(3200, k => { s.position.y = base.y + ease(Math.min(1, k * 2.5)) * 9; s.material.opacity = k > 0.8 ? (1 - k) * 5 : 1; }, () => scene.remove(s));
-        }
+        }, delay);
+        const last = p.spi[p.spi.length - 1];
+        if (p.spi.length > mt.spiN) rise(`SPI ${(last.raw ?? last.spi).toFixed(1)}`, '#b3261e');
+        // relative grading released: the grade moves up or down the curve
+        if (last && last.curve != null && mt.curveSeen !== `${p.spi.length}` && !initial) { if (last.curve) rise(`${last.curve > 0 ? '▲' : '▼'} Curve: SPI ${last.spi}`, last.curve > 0 ? '#2e7d32' : '#c62828', 640, p.spi.length > mt.spiN ? 1400 : 0); }
+        if (last && last.curve != null) mt.curveSeen = `${p.spi.length}`;
         mt.spiN = p.spi.length;
       });
     }
@@ -462,21 +676,22 @@ const Stage3D = (() => {
       const f = 1 - Math.exp(-dt * 5);
       let moving = false;
       for (const k of ['tx', 'ty', 'tz', 'dist', 'pol', 'az']) { const d = goal[k] - cam[k]; if (Math.abs(d) > 1e-3) { cam[k] += d * f; moving = true; } else cam[k] = goal[k]; }
-      let growing = false; for (const b of Object.values(buildings)) if (Math.abs(b.kGoal - b.k) > 1e-3 || (b.flash && now - b.flash < 700)) { growing = true; break; }
+      let growing = false; for (const b of Object.values(buildings)) if (Math.abs(b.kGoal - b.k) > 2e-3 || (b.flash && now - b.flash < 700)) { growing = true; break; }
       const glowing = fricDeck.userData.active || pawns.some(pw => pw.isActor) || Object.values(buildings).some(b => b.can);
       const bubbling = bubbles.some(b => b.d.classList.contains('on'));
       const busy = dirty > 0 || moving || growing || tweens.length > 0;
       // idle except for glow pulses (and speech bubbles fading out): ~11 frames a second is plenty
       if (!busy && !((glowing || bubbling) && now - lastDraw > 90)) return;
       if (now - lastDraw < 15) return;     // at most ~60 frames a second, even on 120/165 Hz laptop screens
+      const fd = 1 - Math.exp(-Math.min(0.1, (now - lastDraw) / 1000) * 6);   // easing per drawn frame
       lastDraw = now; if (dirty > 0) dirty--;
       if (growing || tweens.length) shadowsDirty = true;
       placeCamera();
       for (let k = tweens.length - 1; k >= 0; k--) { const tw = tweens[k]; const e = Math.min(1, (now - tw.t0) / tw.dur); tw.upd(e); if (e >= 1) { tweens.splice(k, 1); tw.done && tw.done(); } }
       const pul = 0.5 + 0.5 * Math.sin(now / 260);
       for (const b of Object.values(buildings)) {
-        b.k = Math.abs(b.kGoal - b.k) > 1e-3 ? b.k + (b.kGoal - b.k) * f : b.kGoal; b.body.scale.y = b.k; b.body.position.y = b.h * b.k / 2; b.art.position.y = b.h * b.k + 0.52;
-        b.grp.children[1].position.y = b.h * b.k + 0.25; b.name.position.y = b.h * b.k + 4.2; b.badge.position.y = b.h * b.k + 7.4;
+        b.k = Math.abs(b.kGoal - b.k) > 2e-3 ? b.k + (b.kGoal - b.k) * fd : b.kGoal; b.body.scale.y = b.k; b.body.position.y = b.h * b.k * b.base;
+        for (const [o, off] of b.tops) o.position.y = b.h * b.k + off;
         const flash = b.flash ? Math.max(0, 1 - (now - b.flash) / 700) : 0;
         b.roofMat.emissiveIntensity = Math.max(b.can ? 0.25 + pul * 0.55 : 0, flash * 1.4, hoverId === b.loc.id ? 0.3 : 0);
       }
@@ -497,7 +712,7 @@ const Stage3D = (() => {
     function dispose() { disposed = true; el.remove(); try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }
     function start() { if (running || disposed) return; running = true; dirty = 2; last = performance.now(); resize(); requestAnimationFrame(frame); }
     placeCamera();
-    return { el, update, say, pulse, hop, view, setInset, start, dispose, get frames() { return frames; }, get viewName() { return viewName; } };
+    return { el, update, say, pulse, hop, view, aim: o => { wake(); Object.assign(goal, o); }, focusOn: id => { const b = buildings[id]; if (b) { wake(); Object.assign(goal, { tx: b.grp.position.x, tz: b.grp.position.z }); } }, setInset, start, dispose, get frames() { return frames; }, get viewName() { return viewName; } };
   }
 
   function mount(stage, slot) {

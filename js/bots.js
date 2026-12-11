@@ -127,6 +127,15 @@
     const bonus = p.bonusClaimed.includes(f.id) ? 0 : CAREER.reduce((a, k) => a + (f.bonus[k] || 0) * (N.gap[k] > 0 ? 9 : 1.5) * (0.6 + pers.w[k] * 0.4), 0);
     return Math.max(0, perTurn) * Math.min(5, turnsLeft(game)) * 0.6 + bonus;
   }
+  // Expected batch average Study this semester: finished students count as they are, the rest as they usually do.
+  function batchMean(game, p, myStudy) {
+    const vals = game.players.filter(q => q !== p).map(q => {
+      const done = q.spi.find(e => e.turn === game.turn); if (done) return done.study;
+      const past = q.spi.slice(-2); const usual = past.length ? past.reduce((a, e) => a + e.study, 0) / past.length : 70;
+      return Math.max(q.stats.Study, usual);
+    });
+    return (vals.reduce((a, v) => a + v, 0) + myStudy) / (vals.length + 1);
+  }
   // How good is this end-of-semester state for this bot?
   function evalState(game, p, N, s) {
     const pers = N.pers; const st = s.stats; const sem = E.semester(game);
@@ -135,7 +144,9 @@
       // SPI only jumps every tier; blend in a continuous version so partial study plans survive the search.
       const scale = game.pack.rules.spiScale; const lo = scale[scale.length - 2], hi = scale[0];
       const cont = st.Study < lo.min ? scale[scale.length - 1].spi + st.Study / lo.min * 0.6 : Math.min(hi.spi, lo.spi + (st.Study - lo.min) * (hi.spi - lo.spi) / (hi.min - lo.min));
-      const spi = 0.35 * E.spiFor(game, st.Study) + 0.65 * cont;
+      let spi = 0.35 * E.spiFor(game, st.Study) + 0.65 * cont;
+      // relative grading: guess the batch average from what the others usually study, and aim to beat it
+      if (E.curveActive && E.curveActive(game)) { const band = (game.pack.rules.curve || { band: 14 }).band; spi += Math.max(-1, Math.min(1, (st.Study - batchMean(game, p, st.Study)) / band)) * 0.8; }
       const cpiNow = p.spi.length ? p.cpi : pers.cpi;
       const lift = cpiNow < pers.cpi ? 1.15 : 0.85;                         // behind on grades → care more
       v += (spi - 4) * 8 * pers.cpiW * (sem <= 6 ? 1 : 0.35) * lift + st.Study * 0.03;
@@ -272,7 +283,7 @@
         }
         p.bot.plan = null;
         const r = E.endAction(game); retarget(game, p);
-        return { kind: 'report', text: `finished Semester ${r.semester || E.semester(game)} with SPI ${r.spi.toFixed(1)}`, res: r };
+        return { kind: 'report', text: `finished Semester ${r.semester || E.semester(game)} with SPI ${(r.raw ?? r.spi).toFixed(1)}`, res: r };
       }
       case 'interlude': {
         const id = chooseIntern(game, p, N); const r = E.chooseInterlude(game, id); retarget(game, p);

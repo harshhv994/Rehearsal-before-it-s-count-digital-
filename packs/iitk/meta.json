@@ -14,7 +14,7 @@
     "bg": "#14110f",
     "panel": "#1f1a17"
   },
-  "artBase": "assets/cards/",
+  "artBase": "assets/",
   "rules": {
     "timeBlocksPerTurn": 17,
     "startStats": {
@@ -55,6 +55,11 @@
         "spi": 4
       }
     ],
+    "curve": {
+      "band": 14,
+      "max": 1,
+      "_about": "Relative grading: a full band of Study points above the batch average = +1 SPI, a band below = -1 (at most max)."
+    },
     "turns": [
       {
         "turn": 1,
@@ -263,96 +268,104 @@
   },
   "porArt": {
     "Council": [
-      "por/POR_Council_1_Volunteer.png",
-      "por/POR_Council_2_Secretary.png",
-      "por/POR_Council_3_Coordinator.png",
-      "por/POR_Council_4_Head.png"
+      "cards/por/POR_Council_1_Volunteer.png",
+      "cards/por/POR_Council_2_Secretary.png",
+      "cards/por/POR_Council_3_Coordinator.png",
+      "cards/por/POR_Council_4_Head.png"
     ],
     "Cells": [
-      "por/POR_Cells_1_Volunteer.png",
-      "por/POR_Cells_2_Secretary.png",
-      "por/POR_Cells_3_Head.png",
-      "por/POR_Cells_4_Overall_Coordinator.png"
+      "cards/por/POR_Cells_1_Volunteer.png",
+      "cards/por/POR_Cells_2_Secretary.png",
+      "cards/por/POR_Cells_3_Head.png",
+      "cards/por/POR_Cells_4_Overall_Coordinator.png"
     ],
     "Festival": [
-      "por/POR_Festival_1_Volunteer.png",
-      "por/POR_Festival_2_Secretary.png",
-      "por/POR_Festival_3_Organiser.png",
-      "por/POR_Festival_4_Fest_Coordinator.png"
+      "cards/por/POR_Festival_1_Volunteer.png",
+      "cards/por/POR_Festival_2_Secretary.png",
+      "cards/por/POR_Festival_3_Organiser.png",
+      "cards/por/POR_Festival_4_Fest_Coordinator.png"
     ],
     "Gymkhana": [
-      "por/POR_Gymkhana_1_Volunteer.png",
-      "por/POR_Gymkhana_2_Senator.png",
-      "por/POR_Gymkhana_3_General_Secretary.png",
-      "por/POR_Gymkhana_4_President.png"
+      "cards/por/POR_Gymkhana_1_Volunteer.png",
+      "cards/por/POR_Gymkhana_2_Senator.png",
+      "cards/por/POR_Gymkhana_3_General_Secretary.png",
+      "cards/por/POR_Gymkhana_4_President.png"
     ]
   },
   "art": {
-    "LOC_001": "board/L03_LHC.png",
-    "LOC_003": "board/L04_CCD_Subway.png",
-    "LOC_005": "board/L01_PKK_Library.png",
-    "LOC_006": "board/L02_Lab_Session.png",
-    "LOC_007": "board/L13_Work_TA.png",
-    "LOC_008": "board/L14_Research_Labs.png",
-    "LOC_009": "board/L06_Hostel_Wing.png",
-    "LOC_010": "board/L05_Hall_Canteen.png",
-    "LOC_011": "board/L07_Rest_Sleep.png",
-    "LOC_012": "board/L08_Sports_Complex.png",
-    "LOC_014": "board/L11_Health_Centre.png",
-    "LOC_016": "board/L12_Startup_Hub.png",
-    "LOC_017": "board/L10_Student_Senate.png",
-    "LOC_019": "board/L09_OAT.png",
-    "EVT_001": "events/E01_Wing_Treat.png",
-    "EVT_002": "events/E02_Proxy_Legend.png",
-    "EVT_003": "events/E03_Movie_Night.png",
-    "EVT_004": "events/E04_Study_Partner.png",
-    "EVT_005": "events/E05_Canteen_Treat.png",
-    "EVT_006": "events/E06_Food_Poisoning.png",
-    "EVT_007": "events/E07_Surprise_Quiz.png",
-    "EVT_008": "events/E08_Festival_Drama.png",
-    "EVT_009": "events/E09_Bicycle_Puncture.png",
-    "EVT_010": "events/E10_Laptop_Crash.png",
-    "EVT_011": "events/E11_Care_Package.png",
-    "EVT_012": "events/E12_OAT_Jam_Session.png",
-    "EVT_013": "events/E13_Lab_Equipment_Broken.png",
-    "EVT_014": "events/E14_Library_Eureka.png",
-    "EVT_015": "events/E15_Unexpected_Holiday.png",
-    "SC_01": "friends/SC01_Hostel_Wingmate.png",
-    "SC_02": "friends/SC04_Helpful_Batchmate.png",
-    "SC_03": "friends/SC06_Department_Senior.png",
-    "SC_04": "friends/SC20_Jugaad_Friend.png",
-    "SC_05": "friends/SC08_Research_Professor.png",
-    "SC_06": "friends/SC07_Teaching_Assistant.png",
-    "SC_07": "friends/SC10_Club_Senior.png",
-    "SC_08": "friends/SC14_Industry_Mentor.png",
-    "INT_001": "internships/I6_Software_Development_Intern.png",
-    "INT_002": "internships/I7_ML_AI_Intern.png",
-    "INT_003": "internships/I8_Quantitative_Intern.png",
-    "INT_004": "internships/I9_Data_Analyst_Intern.png",
-    "INT_005": "internships/I2_Research_Intern.png",
-    "INT_006": "internships/I3_APM_Intern.png",
-    "INT_007": "internships/I4_Consulting_Intern.png",
-    "INT_008": "internships/I5_Core_Engineering_Intern.png",
-    "INT_009": "internships/I1_Startup_Founder_Intern.png",
-    "PROJ_001": "projects/P1_Intro_to_Python.png",
-    "PROJ_002": "projects/P2_CP_Ladder_Grind.png",
-    "PROJ_003": "projects/P3_Data_Analytics_Project.png",
-    "PROJ_004": "projects/P4_Product_UIUX_Build.png",
-    "PROJ_005": "projects/P5_Core_Engineering_Project.png",
-    "PROJ_006": "projects/P6_Open_Source_Contribution.png",
-    "PROJ_007": "projects/P7_Advanced_ML_Research.png",
-    "PROJ_008": "projects/P8_Startup_MVP_Development.png",
-    "T1": "semester/T01_Sem1_Orientation.png",
-    "T2": "semester/T02_Sem2_Reality_Check.png",
-    "T3": "semester/T03_Sem3_Core_Crucible.png",
-    "T4": "semester/T04_Sem4_Labs.png",
-    "T5": "semester/T05_Interlude.png",
-    "T6": "semester/T06_Sem5_Figuring_Out.png",
-    "T7": "semester/T07_Sem6_Glimmer.png",
-    "T8": "semester/T08_Summer_Divide.png",
-    "T9": "semester/T09_Sem7_Last_Fests.png",
-    "T10": "semester/T10_Placement_Drive.png",
-    "T11": "semester/T11_Sem8_Final_Goodbye.png"
+    "LOC_001": "print/LOC_001.jpg",
+    "LOC_003": "print/LOC_003.jpg",
+    "LOC_005": "print/LOC_005.jpg",
+    "LOC_006": "print/LOC_006.jpg",
+    "LOC_007": "print/LOC_007.jpg",
+    "LOC_008": "print/LOC_008.jpg",
+    "LOC_009": "print/LOC_009.jpg",
+    "LOC_010": "print/LOC_010.jpg",
+    "LOC_011": "print/LOC_011.jpg",
+    "LOC_012": "print/LOC_012.jpg",
+    "LOC_014": "print/LOC_014.jpg",
+    "LOC_016": "print/LOC_016.jpg",
+    "LOC_017": "print/LOC_017.jpg",
+    "LOC_019": "print/LOC_019.jpg",
+    "EVT_001": "print/EVT_001.jpg",
+    "EVT_002": "print/EVT_002.jpg",
+    "EVT_003": "print/EVT_003.jpg",
+    "EVT_004": "print/EVT_004.jpg",
+    "EVT_005": "print/EVT_005.jpg",
+    "EVT_006": "print/EVT_006.jpg",
+    "EVT_007": "print/EVT_007.jpg",
+    "EVT_008": "print/EVT_008.jpg",
+    "EVT_009": "print/EVT_009.jpg",
+    "EVT_010": "print/EVT_010.jpg",
+    "EVT_011": "print/EVT_011.jpg",
+    "EVT_012": "print/EVT_012.jpg",
+    "EVT_013": "print/EVT_013.jpg",
+    "EVT_014": "print/EVT_014.jpg",
+    "EVT_015": "print/EVT_015.jpg",
+    "SC_01": "print/SC_01.jpg",
+    "SC_02": "print/SC_02.jpg",
+    "SC_03": "print/SC_03.jpg",
+    "SC_04": "print/SC_04.jpg",
+    "SC_05": "print/SC_05.jpg",
+    "SC_06": "print/SC_06.jpg",
+    "SC_07": "print/SC_07.jpg",
+    "SC_08": "print/SC_08.jpg",
+    "INT_001": "print/INT_001.jpg",
+    "INT_002": "print/INT_002.jpg",
+    "INT_003": "print/INT_003.jpg",
+    "INT_004": "print/INT_004.jpg",
+    "INT_005": "print/INT_005.jpg",
+    "INT_006": "print/INT_006.jpg",
+    "INT_007": "print/INT_007.jpg",
+    "INT_008": "print/INT_008.jpg",
+    "INT_009": "print/INT_009.jpg",
+    "PROJ_001": "print/PROJ_001.jpg",
+    "PROJ_002": "print/PROJ_002.jpg",
+    "PROJ_003": "print/PROJ_003.jpg",
+    "PROJ_004": "print/PROJ_004.jpg",
+    "PROJ_005": "print/PROJ_005.jpg",
+    "PROJ_006": "print/PROJ_006.jpg",
+    "PROJ_007": "print/PROJ_007.jpg",
+    "PROJ_008": "print/PROJ_008.jpg",
+    "T1": "print/T1.jpg",
+    "T2": "print/T2.jpg",
+    "T3": "print/T3.jpg",
+    "T4": "print/T4.jpg",
+    "T5": "print/T5.jpg",
+    "T6": "print/T6.jpg",
+    "T7": "print/T7.jpg",
+    "T8": "print/T8.jpg",
+    "T9": "print/T9.jpg",
+    "T10": "print/T10.jpg",
+    "T11": "print/T11.jpg",
+    "LOC_002": "print/LOC_002.jpg",
+    "LOC_004": "print/LOC_004.jpg",
+    "LOC_013": "print/LOC_013.jpg",
+    "LOC_015": "print/LOC_015.jpg",
+    "LOC_018": "print/LOC_018.jpg",
+    "LOC_020": "print/LOC_020.jpg",
+    "INT_010": "print/INT_010.jpg",
+    "PROJ_009": "print/PROJ_009.jpg"
   },
   "icons": {
     "LOC_001": "🏛️",
@@ -379,5 +392,121 @@
   "media": {
     "turnVideos": {},
     "turnAmbience": {}
+  },
+  "porTrackArt": {
+    "snt": [
+      "print/por_POR_150.jpg",
+      "print/por_POR_270.jpg",
+      "print/por_POR_244.jpg",
+      "print/por_POR_122.jpg"
+    ],
+    "mnc": [
+      "print/por_POR_298.jpg",
+      "print/por_POR_234.jpg",
+      "print/por_POR_192.jpg",
+      "print/por_POR_140.jpg"
+    ],
+    "antaragni": [
+      "print/por_POR_298.jpg",
+      "print/por_POR_234.jpg",
+      "print/por_POR_192.jpg",
+      "print/por_POR_140.jpg"
+    ],
+    "gns": [
+      "print/por_POR_318.jpg",
+      "print/por_POR_210.jpg",
+      "print/por_POR_92.jpg",
+      "print/por_POR_112.jpg"
+    ],
+    "ppoc": [
+      "print/por_POR_280.jpg",
+      "print/por_POR_182.jpg",
+      "print/por_POR_70.jpg",
+      "print/por_POR_102.jpg"
+    ],
+    "ecell": [
+      "print/por_POR_1_224.jpg",
+      "print/por_POR_1_234.jpg",
+      "print/por_POR_1_138.jpg",
+      "print/por_POR_1_44.jpg"
+    ],
+    "e_summit": [
+      "print/por_POR_1_224.jpg",
+      "print/por_POR_1_234.jpg",
+      "print/por_POR_1_138.jpg",
+      "print/por_POR_1_44.jpg"
+    ],
+    "cwc": [
+      "print/por_POR_1_258.jpg",
+      "print/por_POR_1_192.jpg",
+      "print/por_POR_1_128.jpg",
+      "print/por_POR_1_94.jpg"
+    ],
+    "election_commission": [
+      "print/por_POR_1_248.jpg",
+      "print/por_POR_1_174.jpg",
+      "print/por_POR_1_104.jpg",
+      "print/por_POR_1_114.jpg"
+    ],
+    "outreach": [
+      "print/por_POR_1_214.jpg",
+      "print/por_POR_1_152.jpg",
+      "print/por_POR_1_66.jpg",
+      "print/por_POR_1_84.jpg"
+    ],
+    "gymkhana": [
+      "print/por_POR_2_332.jpg",
+      "print/por_POR_2_118.jpg",
+      "print/por_POR_2_114.jpg",
+      "print/por_POR_2_88.jpg"
+    ],
+    "udghosh": [
+      "print/por_POR_2_342.jpg",
+      "print/por_POR_2_252.jpg",
+      "print/por_POR_2_102.jpg",
+      "print/por_POR_2_76.jpg"
+    ],
+    "vox_populi": [
+      "print/por_POR_2_318.jpg",
+      "print/por_POR_2_288.jpg",
+      "print/por_POR_2_170.jpg",
+      "print/por_POR_2_188.jpg"
+    ],
+    "techkriti": [
+      "print/por_POR_2_336.jpg",
+      "print/por_POR_2_184.jpg",
+      "print/por_POR_2_214.jpg",
+      "print/por_POR_2_66.jpg"
+    ],
+    "anc": [
+      "print/por_POR_2_204.jpg",
+      "print/por_POR_2_264.jpg",
+      "print/por_POR_2_156.jpg",
+      "print/por_POR_2_56.jpg"
+    ]
+  },
+  "_artSource": "Pictures from the printed board game (Physical_boardgame/iitk sim print), extracted with tools in the scratchpad.",
+  "buildingStyles": {
+    "_about": "How each building is modelled in 3D, after the real one: kanvinde = concrete grid with exposed brick (Achyut Kanvinde's academic core), library = Kelkar Library's wider upper floors, hall = brick hostel with balcony corridors and water tank, gym = vaulted roof, workshop = sawtooth roof, oat = open-air amphitheatre, clinic, sac, glass, modern, cafe.",
+    "LOC_001": "lhc",
+    "LOC_002": "kanvinde",
+    "LOC_003": "cafe",
+    "LOC_004": "workshop",
+    "LOC_005": "library",
+    "LOC_006": "kanvinde",
+    "LOC_007": "kanvinde",
+    "LOC_008": "kanvinde",
+    "LOC_009": "hall",
+    "LOC_010": "hall",
+    "LOC_011": "hall",
+    "LOC_012": "gym",
+    "LOC_013": "sac",
+    "LOC_014": "clinic",
+    "LOC_015": "modern",
+    "LOC_016": "glass",
+    "LOC_017": "sac",
+    "LOC_018": "hall",
+    "LOC_019": "oat",
+    "LOC_020": "modern"
   }
 }

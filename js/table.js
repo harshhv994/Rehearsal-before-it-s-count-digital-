@@ -105,8 +105,15 @@
       if (res.newFriends && res.newFriends.length) ev.friends = res.newFriends.map(f => f.name);
       if (ev.meets.length) ev.text += ` and ran into ${ev.meets.map(j => game.players[j].name).join(' & ')}${game.options.together !== false ? ' (+1 Social each)' : ''}`;
     }
-    if (kind === 'report') ev.spi = res.spi;
-    return record(game, ev);
+    if (kind === 'report') ev.spi = res.raw ?? res.spi;
+    const out = record(game, ev);
+    // the last student to finish releases the batch's curved grades: everyone sees whose grade moved
+    if (kind === 'report' && res.curve) {
+      out.curve = res.curve;
+      record(game, { i, kind: 'curve', text: `📊 Grades released on the curve: batch average ${res.curve.mean} study points` });
+      for (const c of res.curve.players) if (c.curve) record(game, { i: c.i, kind: 'curve', text: `${game.players[c.i].name}: SPI ${c.raw} → ${c.spi} ${c.curve > 0 ? '▲ above' : '▼ below'} the curve` });
+    }
+    return out;
   }
 
   // One bot action. Returns the event (for the feed / animation) or null if no bot is due.

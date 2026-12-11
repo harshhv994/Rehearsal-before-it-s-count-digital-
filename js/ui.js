@@ -1,10 +1,13 @@
 // =====================================================================
 // UI controller — renders every screen from Engine state and plays
-// sound / FX for each result. All rules live in engine.js.
+// visual effects for each result. All rules live in engine.js.
 // =====================================================================
 (() => {
   'use strict';
-  const E = Engine, S = Sound;
+  const E = Engine;
+  // The game is silent: sound, music and narration were removed. This stand-in keeps the feedback
+  // calls (S.play('coin') and so on) harmless, so the visual effects around them are unchanged.
+  const S = { init() {}, play() {}, setMood() {}, stopMusic() {}, stopSpeech() {} };
   const PACKS = window.CAMPUS_PACKS;
   const SAVE_KEY = 'campusSim.save.v5';
   const app = document.getElementById('app');
@@ -57,7 +60,7 @@
   }
   const hasSave = () => !!localStorage.getItem(SAVE_KEY);
 
-  // ---------- result feedback (sound + FX) ----------
+  // ---------- result feedback (visual FX) ----------
   function feedback(res, origin) {
     if (!res) return;
     const deltas = res.deltas || [];
@@ -117,7 +120,7 @@
             <button class="btn ghost" data-a="help">How to play</button>
           </div>
         </div>
-        <div class="title-foot">1–4 players on one device · 11 turns · ~60–90 min · Sound on for the full experience 🔊</div>
+        <div class="title-foot">1–4 players on one device · 11 turns · ~60–90 min</div>
       </div>`;
   }
 
@@ -126,7 +129,7 @@
   const COLORS = ['#e8a33d', '#4a90e2', '#ec4899', '#4caf50', '#a855f7', '#14b8a6'];
   function defaultSetup() {
     return {
-      packId: Object.keys(PACKS)[0], n: 4, winMode: 'manifesto', exclusive: false, together: true,
+      packId: Object.keys(PACKS)[0], n: 4, winMode: 'manifesto', exclusive: false, together: true, curve: true,
       players: [0, 1, 2, 3].map(i => seat(i, i === 0 ? 'human' : 'bot')),
     };
   }
@@ -162,8 +165,8 @@
           <div class="panel">
             <h3>House rules</h3>
             <div class="opt-row"><div><b>Play together</b><small>Everyone plays each phase at once: draft in turns, pawns move around campus together. Run into someone and you both get +1 Social. Off = classic one-player-at-a-time.</small></div><input type="checkbox" data-a="toggle" data-k="together" ${s.together ? 'checked' : ''}></div>
+            <div class="opt-row"><div><b>Relative grading</b><small>Grades are on a curve, as at IITK. When everyone has finished the semester, a full grade band (${(PACKS[s.packId].rules.curve || { band: 14 }).band} Study) above the batch average lifts your SPI by 1; a band below drops it by 1.</small></div><input type="checkbox" data-a="toggle" data-k="curve" ${s.curve !== false ? 'checked' : ''}></div>
             <div class="opt-row"><div><b>Scarcity</b><small>A card held by one player can't be taken by another (only one Gymkhana President).</small></div><input type="checkbox" data-a="toggle" data-k="exclusive" ${s.exclusive ? 'checked' : ''}></div>
-            <div class="opt-row"><div><b>Narration</b><small>Read each semester's poem aloud.</small></div><input type="checkbox" data-a="pref" data-k="narration" ${S.prefs.narration ? 'checked' : ''}></div>
           </div>
         </div>
         <div class="setup-grid">
@@ -248,7 +251,6 @@
           </div>
           <div class="actions">
             <button class="btn primary big" data-a="begin-turn">${t.type === 'placement' ? 'Enter the Placement Drive ▶' : 'Begin ▶'}</button>
-            <button class="btn ghost" data-a="narrate">🗣️ Read aloud</button>
           </div>
         </div>
       </div>`;
@@ -257,12 +259,6 @@
     S.setMood(game.turn, pk.media?.turnAmbience?.[game.turn]);
     const spans = [...app.querySelectorAll('.poem span')];
     spans.forEach((s, i) => setTimeout(() => s.classList.add('in'), 2600 + i * 1500));
-    setTimeout(() => narrate(), 1400);
-  }
-  function narrate() {
-    if (!game || game.stage !== 'narrative') return;
-    const n = E.narrativeFor(game);
-    S.speak(`${n.title}. ${n.poem.join(' ')}`, { lang: game.pack.campus.narrationLang || 'en-IN' });
   }
 
   // ================= PASS DEVICE =================
@@ -294,9 +290,6 @@
           </div>`).join('')}</div>
         ${game.players.length > 1 ? `<div class="chips">${game.players.map((p, i) => `<button class="chip ${game.stage === 'player' && i === game.current ? 'on' : ''}" style="--pc:${p.color}" data-a="peek" data-i="${i}" title="See ${esc(p.name)}'s dashboard"><div class="av" style="background:${p.color}33">${p.avatar}</div><span>${esc(p.name)}${p.bot ? ' 🤖' : ''}</span></button>`).join('')}</div>` : ''}
         <div class="top-tools">
-          <button class="icon-btn ${S.prefs.music > 0 ? '' : 'off'}" data-a="tog-music" title="Music">🎵</button>
-          <button class="icon-btn ${S.prefs.muted ? 'off' : ''}" data-a="tog-mute" title="Sound">${S.prefs.muted ? '🔇' : '🔊'}</button>
-          <button class="icon-btn ${S.prefs.narration ? '' : 'off'}" data-a="tog-narr" title="Narration">🗣️</button>
           <button class="icon-btn" data-a="help" title="Rules">❓</button>
           <button class="icon-btn" data-a="menu" title="Menu">☰</button>
         </div>
@@ -342,6 +335,15 @@
     if (game.table && game.stage === 'player' && Table.isTogether(game)) return liveFeed() + rightPanelBase(p);
     return rightPanelBase(p);
   }
+  // Relative grading, live: everyone's Study this semester and what it would be worth on today's curve.
+  function curvePanel(p) {
+    if (!E.curveActive(game)) return '';
+    const rows = game.players.map(q => { const done = q.spi.find(e => e.turn === game.turn); const st = done ? done.study : q.stats.Study; return { q, st, done, pv: E.curvePreview(game, q, st) }; });
+    const band = (game.pack.rules.curve || { band: 14 }).band; const mean = rows[0].pv.mean;
+    const arrow = c => c > 0 ? '<b class="cv up">▲ +1</b>' : c < 0 ? '<b class="cv down">▼ −1</b>' : '<span class="cv">·</span>';
+    return `<div class="sec"><h4>The curve <span>batch avg ${mean}</span></h4><div class="curve">${rows.sort((a, b) => b.st - a.st).map(r => `<div class="${r.q === p ? 'me' : ''}" style="--pc:${r.q.color}"><span>${r.q.avatar} ${esc(r.q === p ? 'You' : r.q.name)}${r.done ? ' ✓' : ''}</span><span>${r.st}</span>${arrow(r.pv.curve)}</div>`).join('')}</div>
+      <div class="curve-note">${band}+ Study above the average: +1 SPI. ${band}+ below: −1. Final when everyone has finished.</div></div>`;
+  }
   function rightPanelBase(p) {
     const t = E.turnInfo(game);
     const scale = game.pack.rules.spiScale; const cur = E.spiFor(game, p.stats.Study);
@@ -349,6 +351,7 @@
     const prog = E.friendProgress(game, p).filter(x => x.need > 0);
     return `
       ${t.type === 'academic' ? `<div class="sec"><h4>SPI target <span>${p.stats.Study} pts</span></h4><div class="spi-meter">${[...scale].reverse().map(s => `<div class="${s.spi === cur ? 'cur' : p.stats.Study >= s.min ? 'reached' : ''} ${nextT && s.min === nextT.min ? 'next' : ''}"><span>${s.min}+ study</span><span>SPI ${s.spi}</span></div>`).join('')}</div></div>` : ''}
+      ${t.type === 'academic' ? curvePanel(p) : ''}
       <div class="sec"><h4>People you could meet</h4><div class="prog">${prog.map(x => `<div class="${x.open ? '' : 'locked'}" title="${x.open ? '' : 'Not around yet'}"><span>${esc(x.friend.name)}</span><span style="color:var(--dim)">@ ${esc(E.card(game, x.friend.trigger).name)}</span><span class="pips">${Array.from({ length: x.need }, (_, i) => `<i class="${i < x.have ? 'f' : ''}"></i>`).join('')}</span></div>`).join('') || '<div style="color:var(--dim)">Everyone is already in your network.</div>'}</div></div>
       <div class="sec"><h4>Your story so far</h4><div class="log">${p.log.slice(0, 14).map(l => `<div class="${l.tone}"><span style="color:var(--dim)">T${l.turn}</span> ${esc(l.text)}</div>`).join('') || '<div>Day one. Everything is possible.</div>'}</div></div>`;
   }
@@ -506,7 +509,7 @@
       <div class="report">
         <h2>${esc(game.pack.campus.name)}</h2>
         <div class="inst">Grade Card · Semester ${r.semester} · ${esc(p.name)}</div>
-        <table><tr><th>Study points earned</th><td>${r.study}</td></tr><tr><th>Semester Performance Index</th><td><b>${r.spi.toFixed(2)}</b></td></tr><tr><th>Cumulative Performance Index</th><td><b>${p.cpi.toFixed(2)}</b></td></tr>${p.lockedCPI != null ? `<tr><th>Locked placement CPI</th><td>${p.lockedCPI.toFixed(2)}</td></tr>` : ''}</table>
+        <table><tr><th>Study points earned</th><td>${r.study}</td></tr>${r.raw != null && E.curveActive(game) ? `<tr><th>Grade before the curve</th><td>${r.raw.toFixed(2)}</td></tr><tr><th>Relative grading</th><td>${r.curve == null ? 'Released when the whole batch has finished' : r.curve > 0 ? `▲ +1 (batch average ${r.mean} study)` : r.curve < 0 ? `▼ −1 (batch average ${r.mean} study)` : `No change (batch average ${r.mean} study)`}</td></tr>` : ''}<tr><th>Semester Performance Index</th><td><b>${r.spi.toFixed(2)}</b></td></tr><tr><th>Cumulative Performance Index</th><td><b>${p.cpi.toFixed(2)}</b></td></tr>${p.lockedCPI != null ? `<tr><th>Locked placement CPI</th><td>${p.lockedCPI.toFixed(2)}</td></tr>` : ''}</table>
         <div class="grade ${animate ? '' : 'in'}" id="grade">${r.spi.toFixed(1)}</div>
         <div class="remark" id="remark">${animate ? '' : REMARK[r.spi]}</div>
         <div class="cpis">${p.spi.map(s => `<span>S${s.semester}: ${s.spi}</span>`).join('')}</div>
@@ -604,8 +607,9 @@
     const t = 400 + rows.length * 420 + 600;
     setTimeout(() => S.play('drumroll', 1.8), t);
     setTimeout(() => {
+      const offer = app.querySelector('#offer'); if (!offer || ui.placeAnim !== key) return;   // the player already moved on
       const win = app.querySelector('.company.win-later'); if (win) win.classList.add('win');
-      app.querySelector('#offer').classList.add('in');
+      offer.classList.add('in');
       if (p.placement.offer) { S.play('fanfare'); FX.confetti(140); } else S.play('sad');
       app.querySelector('#place-next').classList.remove('hidden');
     }, t + 1900);
@@ -703,7 +707,8 @@
       <h3>Hard rules</h3><ul>
         <li><b>Burnout Rule</b>: you can never take an action that pushes Stress above 10. Rest first.</li>
         <li><b>Debt Cascade</b>: if Health, Money or Social would drop below 0, the shortfall becomes Stress.</li>
-        <li>SPI scale: ${r.spiScale.map(s => `${s.min}+ → ${s.spi}`).join(' · ')}.</li></ul>
+        <li>SPI scale: ${r.spiScale.map(s => `${s.min}+ → ${s.spi}`).join(' · ')}.</li>
+        <li><b>Relative grading</b> (house rule, on by default with 2+ players): when the whole batch has finished the semester, a full grade band (${(r.curve || { band: 14 }).band} Study) above the batch average lifts your SPI by 1, and a band below drops it by 1. The Curve panel shows where you stand while you play.</li></ul>
       <h3>Special turns</h3><ul>
         <li><b>Turn 5 Interlude</b>: take one ${esc(pk.campus.placementOffice)} internship you qualify for, or rest.</li>
         <li><b>Turn 8 Summer</b>: intern, do a summer project or go home. Your CPI locks for placements.</li>
@@ -714,12 +719,9 @@
   function showMenu() {
     const o = modal(`<h2>Menu</h2><p style="color:var(--muted)">Your game is saved automatically after every move.</p>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <label class="opt-row"><span>Music volume</span><input type="range" min="0" max="1" step="0.05" value="${S.prefs.music}" data-range="music"></label>
-        <label class="opt-row"><span>Effects volume</span><input type="range" min="0" max="1" step="0.05" value="${S.prefs.sfx}" data-range="sfx"></label>
         <button class="btn" data-close>Resume</button>
         <button class="btn ghost" data-a="title" data-close>Save & exit to title</button>
       </div>`);
-    o.querySelectorAll('[data-range]').forEach(r => r.addEventListener('input', () => S.set(r.dataset.range, parseFloat(r.value))));
   }
   function confirmModal(msg, yes) {
     const o = modal(`<h2>Are you sure?</h2><p>${msg}</p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-close>Go back</button><button class="btn primary" id="yes">Yes, continue</button></div>`);
@@ -729,7 +731,7 @@
   function startGame() {
     const s = ui.setup; const pk = PACKS[s.packId];
     const defs = s.players.slice(0, s.n).map(p => p.kind === 'bot' ? Bots.makeBot(pk, p.personality) : { name: p.name.trim(), avatar: p.avatar, color: p.color, manifesto: p.manifesto });
-    game = E.createGame(pk, defs, { winMode: s.winMode, exclusiveCards: s.exclusive, flow: s.together ? 'together' : 'classic' });
+    game = E.createGame(pk, defs, { winMode: s.winMode, exclusiveCards: s.exclusive, flow: s.together ? 'together' : 'classic', relativeGrading: s.curve !== false });
     ui.screen = 'game'; ui.revealed = null; ui.reportAnim = null; ui.placeAnim = null; ui.convoAnim = false; ui.botDone = false; ui.botFeed = { key: null, items: [] };
     save(); render();
   }
@@ -909,8 +911,9 @@
     const who = (p, k) => `<div class="rc-h"><span class="av">${p.avatar}</span><b>${esc(p.name)}</b>${p.bot ? ' 🤖' : ''}</div>`;
     if (t.type === 'academic') {
       const best = Math.max(...ps.map(p => p.spi[p.spi.length - 1].spi));
-      title = 'Report cards are out'; sub = `Semester ${t.semester} — everyone opens their grade card at the same time.`;
-      cards = ps.map((p, k) => { const r = p.spi[p.spi.length - 1]; return `<div class="rc" style="--pc:${p.color};animation-delay:${k * 0.22}s">${who(p)}<div class="rc-g" style="animation-delay:${0.6 + k * 0.22}s">${r.spi.toFixed(1)}</div><div class="rc-s">SPI · ${r.study} study points</div><div class="rc-c">CPI <b>${p.cpi.toFixed(2)}</b></div><div class="rc-mini">❤️ ${p.stats.Health} · 😰 ${p.stats.Stress} · 🤝 ${p.network.length}</div>${r.spi === best ? '<div class="rc-badge">🏆 Top of the batch</div>' : ''}</div>`; }).join('');
+      const e0 = ps[0].spi[ps[0].spi.length - 1];
+      title = 'Report cards are out'; sub = `Semester ${t.semester} — everyone opens their grade card at the same time.${e0.curve != null ? ` Graded on a curve: the batch averaged ${e0.mean} study points.` : ''}`;
+      cards = ps.map((p, k) => { const r = p.spi[p.spi.length - 1]; return `<div class="rc" style="--pc:${p.color};animation-delay:${k * 0.22}s">${who(p)}<div class="rc-g" style="animation-delay:${0.6 + k * 0.22}s">${r.spi.toFixed(1)}</div><div class="rc-s">SPI · ${r.study} study points</div>${r.curve != null && r.curve !== 0 ? `<div class="rc-curve ${r.curve > 0 ? 'up' : 'down'}">${r.curve > 0 ? '▲' : '▼'} curved from ${r.raw}</div>` : r.curve === 0 ? '<div class="rc-curve">no curve change</div>' : ''}<div class="rc-c">CPI <b>${p.cpi.toFixed(2)}</b></div><div class="rc-mini">❤️ ${p.stats.Health} · 😰 ${p.stats.Stress} · 🤝 ${p.network.length}</div>${r.spi === best ? '<div class="rc-badge">🏆 Top of the batch</div>' : ''}</div>`; }).join('');
     } else {
       title = t.type === 'interlude' ? 'Internship drive results' : 'Summer plans'; sub = 'Here is what everyone chose.';
       cards = ps.map((p, k) => {
@@ -1022,6 +1025,7 @@
       if (ev.friends) setTimeout(() => { S.play('friend'); if (b) b.say(ev.i, `New friend: ${ev.friends[0]}! 🤝`, 3200); }, 700);
     }
     if (ev.kind === 'report' && b) b.say(ev.i, `SPI ${ev.spi.toFixed(1)} ${ev.spi >= 9 ? '🌟' : ev.spi >= 7 ? '🙂' : '😬'}`, 3000);
+    if (ev.curve && b) setTimeout(() => ev.curve.players.forEach(c => { if (c.curve) b.say(c.i, c.curve > 0 ? pick(['The curve loves me! 📈', `+1! SPI ${c.spi} 🎉`, 'Topped the batch 😎']) : pick(['The curve was cruel 📉', `−1… SPI ${c.spi} 😩`, 'Everyone studied too much!']), 3400); }), 1600);
     if (ev.kind === 'draft' && !human) S.play('flip');
     const line = chatter(ev);
     if (line && b && !(ev.meets && ev.meets.length) && !ev.friends && ev.kind !== 'report') setTimeout(() => b.say(ev.i, line), 450);
@@ -1039,7 +1043,6 @@
     help: showHelp, menu: showMenu,
     set(d) { ui.setup[d.k] = d.k === 'n' ? +d.v : d.v; renderSetup(); },
     toggle(d, el) { ui.setup[d.k] = el.checked; },
-    pref(d, el) { S.set(d.k, el.checked); },
     pset(d) { ui.setup.players[+d.i][d.k] = d.v; renderSetup(); },
     'to-manifesto'() {
       ui.setup.players.slice(0, ui.setup.n).forEach((p, i) => { if (!p.name.trim()) p.name = `Player ${i + 1}`; });
@@ -1068,7 +1071,6 @@
       if (game.stage === 'player' && game.players.length === 1) ui.revealed = `${game.turn}-0`;
       save(); render();
     },
-    narrate,
     reveal(d) { ui.revealed = d.key; S.play('whoosh'); save(); render(); },
     draw() {
       const res = run(() => E.drawFriction(game), { kind: 'friction', text: r => `drew "${r.card.name}"` }); if (res && res.ok === false) return toast(res.reason); ui.justDrew = true; save(); render();
@@ -1102,7 +1104,7 @@
     },
     'end-sem'() {
       const p = E.current(game);
-      const go = () => { const r = run(() => E.endAction(game), { kind: 'report', text: r => `wrapped up the semester (SPI ${r.spi.toFixed(1)})` }); if (r && r.ok === false) { S.play('blocked'); return toast(r.reason); } save(); render(); if (r && r.ev) animateEvent(r.ev); };
+      const go = () => { const r = run(() => E.endAction(game), { kind: 'report', text: r => `wrapped up the semester (SPI ${(r.raw ?? r.spi).toFixed(1)})` }); if (r && r.ok === false) { S.play('blocked'); return toast(r.reason); } save(); render(); if (r && r.ev) animateEvent(r.ev); };
       p.blocks > 0 ? confirmModal(`You still have <b>${p.blocks} Time Block${p.blocks > 1 ? 's' : ''}</b>. Unspent time is lost when the semester ends.`, go) : go();
     },
     'table-next'() { if (!game || !Table.allDone(game)) return; Table.finish(game); S.play('page'); ui.tLastKey = null; save(); render(); },
@@ -1150,9 +1152,6 @@
       if (ui.placeIdx < game.players.length - 1) { ui.placeIdx++; save(); render(); return; }
       E.advanceTurn(game); save(); render();
     },
-    'tog-music'() { S.set('music', S.prefs.music > 0 ? 0 : 0.5); render(); },
-    'tog-mute'() { S.set('muted', !S.prefs.muted); render(); },
-    'tog-narr'() { S.set('narration', !S.prefs.narration); render(); },
     export() {
       const lines = [`${game.pack.campus.gameTitle} — Convocation summary`, new Date().toLocaleString(), ''];
       for (const p of game.players) {

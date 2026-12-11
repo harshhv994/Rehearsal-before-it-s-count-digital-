@@ -9,7 +9,7 @@ A multimedia, multi-campus digital version of the IITK Campus Simulator board ga
 node tools/serve.mjs
 ```
 Then open http://localhost:5173/. The card art is bundled in `assets/cards/`, so a fresh clone runs as is.
-Use Chrome or Edge with sound on. Any static host works too (for example GitHub Pages): there is no build step.
+Use Chrome or Edge. Any static host works too (for example GitHub Pages): there is no build step.
 
 Tests (rules, three full simulated games, and a 1 human + 3 AI game):
 ```
@@ -54,6 +54,14 @@ Nobody sits out while one person plays a whole semester. Each turn runs in phase
 | Campus | One visit per player per move, in seat order. All pawns move on the shared 3D table. |
 | Report | Everyone's grade card is revealed together, with superlatives (top of the batch, most stressed, social butterfly). |
 
+**Relative grading (house rule, on by default).** Grades are on a curve, as at IITK. Your grade is released only when the
+whole batch has finished the semester. The batch's average Study then sets the curve: a full grade band (14 Study points)
+above the average lifts your SPI by 1, and a band below drops it by 1 (never above 10 or below 4). While you play, the
+**Curve** panel shows everyone's Study and where you would land. At the release, the campus feed and speech bubbles say whose
+grade moved, and the results show "curved from 8". The AI students estimate the batch average from what the others usually
+study and try to beat it. With 40 simulated games the curve made every AI study harder, and average CPI rose by about 0.2–0.4.
+It is off in solo play, and can be switched off in setup (`relativeGrading: false`). The band is `rules.curve` in the pack.
+
 The first seat rotates every turn. **House rule:** if your pawn arrives where another student is standing, you run into each
 other and both get +1 Social (once per pair per turn). The AI students chat in speech bubbles, cheer your good moments and
 answer emoji reactions. "Play together" can be switched off in setup for the classic one-player-at-a-time flow.
@@ -78,6 +86,39 @@ The camera glides to what matters in each phase: the deck for Friction, your mat
 table for the draft and the results, and the campus for moves. You can still drag to orbit, scroll to zoom, hover for details,
 click a glowing building to go there, or click a player's mat to see their dashboard.
 
+### Card pictures and recognisable buildings
+
+The card pictures come from the printed board game (`Physical_boardgame/iitk sim print`): the places, semester scenes,
+Life Happens events, friends, projects, internships and every team's position ladder. They are in `assets/print/`, mapped
+in `packs/iitk/meta.json` (`art` for cards, `porTrackArt` for each team's four rungs). Places the print has no photo
+for borrow a semester scene: Project Lab (the lab photo), Core Dept Building (the concrete department block), Night
+Canteen (evening tables) and Placement Cell (reading an offer). Public Policy Intern uses the Election Commission podium,
+Antaragni shares the Media & Cultural pictures, and E-Summit uses E-Cell's top rung. The 8 company cards still have no
+pictures, because the placement sheet has none. The older painted pictures stay in `assets/cards/`.
+
+On the 3D table, each game building is modelled after the real one (`buildingStyles` in meta.json). The academic core
+is Achyut Kanvinde's concrete grid with exposed brick infill. The Kelkar Library has its wider upper floors, the lecture
+halls have concrete fins, the halls are brick with balcony corridors and a rooftop tank, the Central Workshop has a
+sawtooth roof, the gym has a vaulted roof, the OAT is a stepped amphitheatre, the Health Centre has a red cross on the
+roof, the SAC has a mural band, CCD has a striped awning, and Technopark is glass. Roofs keep their zone colour.
+
+### The real campus map
+
+For IIT Kanpur the board is the actual campus, built from [OpenStreetMap](https://www.openstreetmap.org/copyright) data
+(© OpenStreetMap contributors, ODbL). It shows the real roads, lawns, sports fields and water, and every building in
+its true place (about 440 of them): halls of residence in brick, academic buildings in concrete, with about 600 trees.
+Each game location stands on its real building, raised and painted in its zone colour, with a signpost showing its
+card art and name: LHC on the Old Lecture Hall Complex, PKK Library on P K Kelkar Library, CCD by the library, the
+Halls, the Health Centre, the New SAC (SAC, OAT and the Student Senate Office), Technopark for the Startup Incubation
+Centre, the Outreach Centre for Placements, and so on. Small buildings are enlarged a little so they stay easy to click.
+
+- `packs/iitk/map-anchors.json` says which real building each location stands on. Edit it to move one: Night
+  Canteen (Gol Dhaba) is a best guess (next to Hall 1 Mess) because its exact spot could not be confirmed.
+- `node tools/osm-map.mjs iitk <overpass.json>` rebuilds `packs/iitk/map.js` from an Overpass API download of the
+  campus (buildings, highways, landuse, leisure and water, with `out geom`). The query used is noted in the anchors file.
+- Another campus gets the same treatment by adding its own `map-anchors.json` and `map.js`. A campus without a
+  map uses the generic board.
+
 three.js 0.170 is bundled in `js/vendor/` (MIT licence included), so it works offline and on GitHub Pages. Browser modules
 need `http://`, so if you open `index.html` straight from disk, or WebGL is unavailable, the game falls back to the lighter
 CSS 3D campus in `js/board3d.js`. Any campus pack gets its own table automatically.
@@ -92,7 +133,7 @@ CSS 3D campus in `js/board3d.js`. Any campus pack gets its own table automatical
 | 3D tabletop | `js/stage3d.js` | three.js table: campus board, player mats, decks, flying cards, pawns, camera per phase. |
 | 3D campus (fallback) | `js/board3d.js` | CSS 3D board used when WebGL or modules are unavailable. |
 | Campus data | `packs/iitk/` | CSV + `meta.json`, built into `pack.js`. See `packs/README.md` for adding a campus. |
-| Audio | `js/audio.js` | All sound is generated live: a tanpura-style drone plus raga-flavoured plucks whose mood changes each turn (Yaman → Todi → Bhairav → … → Bhairavi for the final goodbye). There are ~20 sound effects (card flip, coin, study chime, stress thud, drum roll, report-card stamp, offer fanfare). The poem narration uses the browser's voice in en-IN. |
+| Campus map | `packs/iitk/map.js` | The real campus from OpenStreetMap (© OpenStreetMap contributors, ODbL), built by `tools/osm-map.mjs`. |
 | Visual FX | `js/fx.js` | Floating +/− numbers, particle bursts, confetti, screen shake, and an ambient layer for each turn (fog in Sem 2, fest sparks in Sem 7, rain at Placement, petals at the goodbye). |
 | UI | `js/ui.js`, `style.css` | Covers the screens listed below. |
 

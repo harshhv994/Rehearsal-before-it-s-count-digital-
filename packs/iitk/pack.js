@@ -15,7 +15,7 @@
   "bg": "#14110f",
   "panel": "#1f1a17"
  },
- "artBase": "assets/cards/",
+ "artBase": "assets/",
  "rules": {
   "timeBlocksPerTurn": 17,
   "startStats": {
@@ -56,6 +56,11 @@
     "spi": 4
    }
   ],
+  "curve": {
+   "band": 14,
+   "max": 1,
+   "_about": "Relative grading: a full band of Study points above the batch average = +1 SPI, a band below = -1 (at most max)."
+  },
   "turns": [
    {
     "turn": 1,
@@ -264,96 +269,104 @@
  },
  "porArt": {
   "Council": [
-   "por/POR_Council_1_Volunteer.png",
-   "por/POR_Council_2_Secretary.png",
-   "por/POR_Council_3_Coordinator.png",
-   "por/POR_Council_4_Head.png"
+   "cards/por/POR_Council_1_Volunteer.png",
+   "cards/por/POR_Council_2_Secretary.png",
+   "cards/por/POR_Council_3_Coordinator.png",
+   "cards/por/POR_Council_4_Head.png"
   ],
   "Cells": [
-   "por/POR_Cells_1_Volunteer.png",
-   "por/POR_Cells_2_Secretary.png",
-   "por/POR_Cells_3_Head.png",
-   "por/POR_Cells_4_Overall_Coordinator.png"
+   "cards/por/POR_Cells_1_Volunteer.png",
+   "cards/por/POR_Cells_2_Secretary.png",
+   "cards/por/POR_Cells_3_Head.png",
+   "cards/por/POR_Cells_4_Overall_Coordinator.png"
   ],
   "Festival": [
-   "por/POR_Festival_1_Volunteer.png",
-   "por/POR_Festival_2_Secretary.png",
-   "por/POR_Festival_3_Organiser.png",
-   "por/POR_Festival_4_Fest_Coordinator.png"
+   "cards/por/POR_Festival_1_Volunteer.png",
+   "cards/por/POR_Festival_2_Secretary.png",
+   "cards/por/POR_Festival_3_Organiser.png",
+   "cards/por/POR_Festival_4_Fest_Coordinator.png"
   ],
   "Gymkhana": [
-   "por/POR_Gymkhana_1_Volunteer.png",
-   "por/POR_Gymkhana_2_Senator.png",
-   "por/POR_Gymkhana_3_General_Secretary.png",
-   "por/POR_Gymkhana_4_President.png"
+   "cards/por/POR_Gymkhana_1_Volunteer.png",
+   "cards/por/POR_Gymkhana_2_Senator.png",
+   "cards/por/POR_Gymkhana_3_General_Secretary.png",
+   "cards/por/POR_Gymkhana_4_President.png"
   ]
  },
  "art": {
-  "LOC_001": "board/L03_LHC.png",
-  "LOC_003": "board/L04_CCD_Subway.png",
-  "LOC_005": "board/L01_PKK_Library.png",
-  "LOC_006": "board/L02_Lab_Session.png",
-  "LOC_007": "board/L13_Work_TA.png",
-  "LOC_008": "board/L14_Research_Labs.png",
-  "LOC_009": "board/L06_Hostel_Wing.png",
-  "LOC_010": "board/L05_Hall_Canteen.png",
-  "LOC_011": "board/L07_Rest_Sleep.png",
-  "LOC_012": "board/L08_Sports_Complex.png",
-  "LOC_014": "board/L11_Health_Centre.png",
-  "LOC_016": "board/L12_Startup_Hub.png",
-  "LOC_017": "board/L10_Student_Senate.png",
-  "LOC_019": "board/L09_OAT.png",
-  "EVT_001": "events/E01_Wing_Treat.png",
-  "EVT_002": "events/E02_Proxy_Legend.png",
-  "EVT_003": "events/E03_Movie_Night.png",
-  "EVT_004": "events/E04_Study_Partner.png",
-  "EVT_005": "events/E05_Canteen_Treat.png",
-  "EVT_006": "events/E06_Food_Poisoning.png",
-  "EVT_007": "events/E07_Surprise_Quiz.png",
-  "EVT_008": "events/E08_Festival_Drama.png",
-  "EVT_009": "events/E09_Bicycle_Puncture.png",
-  "EVT_010": "events/E10_Laptop_Crash.png",
-  "EVT_011": "events/E11_Care_Package.png",
-  "EVT_012": "events/E12_OAT_Jam_Session.png",
-  "EVT_013": "events/E13_Lab_Equipment_Broken.png",
-  "EVT_014": "events/E14_Library_Eureka.png",
-  "EVT_015": "events/E15_Unexpected_Holiday.png",
-  "SC_01": "friends/SC01_Hostel_Wingmate.png",
-  "SC_02": "friends/SC04_Helpful_Batchmate.png",
-  "SC_03": "friends/SC06_Department_Senior.png",
-  "SC_04": "friends/SC20_Jugaad_Friend.png",
-  "SC_05": "friends/SC08_Research_Professor.png",
-  "SC_06": "friends/SC07_Teaching_Assistant.png",
-  "SC_07": "friends/SC10_Club_Senior.png",
-  "SC_08": "friends/SC14_Industry_Mentor.png",
-  "INT_001": "internships/I6_Software_Development_Intern.png",
-  "INT_002": "internships/I7_ML_AI_Intern.png",
-  "INT_003": "internships/I8_Quantitative_Intern.png",
-  "INT_004": "internships/I9_Data_Analyst_Intern.png",
-  "INT_005": "internships/I2_Research_Intern.png",
-  "INT_006": "internships/I3_APM_Intern.png",
-  "INT_007": "internships/I4_Consulting_Intern.png",
-  "INT_008": "internships/I5_Core_Engineering_Intern.png",
-  "INT_009": "internships/I1_Startup_Founder_Intern.png",
-  "PROJ_001": "projects/P1_Intro_to_Python.png",
-  "PROJ_002": "projects/P2_CP_Ladder_Grind.png",
-  "PROJ_003": "projects/P3_Data_Analytics_Project.png",
-  "PROJ_004": "projects/P4_Product_UIUX_Build.png",
-  "PROJ_005": "projects/P5_Core_Engineering_Project.png",
-  "PROJ_006": "projects/P6_Open_Source_Contribution.png",
-  "PROJ_007": "projects/P7_Advanced_ML_Research.png",
-  "PROJ_008": "projects/P8_Startup_MVP_Development.png",
-  "T1": "semester/T01_Sem1_Orientation.png",
-  "T2": "semester/T02_Sem2_Reality_Check.png",
-  "T3": "semester/T03_Sem3_Core_Crucible.png",
-  "T4": "semester/T04_Sem4_Labs.png",
-  "T5": "semester/T05_Interlude.png",
-  "T6": "semester/T06_Sem5_Figuring_Out.png",
-  "T7": "semester/T07_Sem6_Glimmer.png",
-  "T8": "semester/T08_Summer_Divide.png",
-  "T9": "semester/T09_Sem7_Last_Fests.png",
-  "T10": "semester/T10_Placement_Drive.png",
-  "T11": "semester/T11_Sem8_Final_Goodbye.png"
+  "LOC_001": "print/LOC_001.jpg",
+  "LOC_003": "print/LOC_003.jpg",
+  "LOC_005": "print/LOC_005.jpg",
+  "LOC_006": "print/LOC_006.jpg",
+  "LOC_007": "print/LOC_007.jpg",
+  "LOC_008": "print/LOC_008.jpg",
+  "LOC_009": "print/LOC_009.jpg",
+  "LOC_010": "print/LOC_010.jpg",
+  "LOC_011": "print/LOC_011.jpg",
+  "LOC_012": "print/LOC_012.jpg",
+  "LOC_014": "print/LOC_014.jpg",
+  "LOC_016": "print/LOC_016.jpg",
+  "LOC_017": "print/LOC_017.jpg",
+  "LOC_019": "print/LOC_019.jpg",
+  "EVT_001": "print/EVT_001.jpg",
+  "EVT_002": "print/EVT_002.jpg",
+  "EVT_003": "print/EVT_003.jpg",
+  "EVT_004": "print/EVT_004.jpg",
+  "EVT_005": "print/EVT_005.jpg",
+  "EVT_006": "print/EVT_006.jpg",
+  "EVT_007": "print/EVT_007.jpg",
+  "EVT_008": "print/EVT_008.jpg",
+  "EVT_009": "print/EVT_009.jpg",
+  "EVT_010": "print/EVT_010.jpg",
+  "EVT_011": "print/EVT_011.jpg",
+  "EVT_012": "print/EVT_012.jpg",
+  "EVT_013": "print/EVT_013.jpg",
+  "EVT_014": "print/EVT_014.jpg",
+  "EVT_015": "print/EVT_015.jpg",
+  "SC_01": "print/SC_01.jpg",
+  "SC_02": "print/SC_02.jpg",
+  "SC_03": "print/SC_03.jpg",
+  "SC_04": "print/SC_04.jpg",
+  "SC_05": "print/SC_05.jpg",
+  "SC_06": "print/SC_06.jpg",
+  "SC_07": "print/SC_07.jpg",
+  "SC_08": "print/SC_08.jpg",
+  "INT_001": "print/INT_001.jpg",
+  "INT_002": "print/INT_002.jpg",
+  "INT_003": "print/INT_003.jpg",
+  "INT_004": "print/INT_004.jpg",
+  "INT_005": "print/INT_005.jpg",
+  "INT_006": "print/INT_006.jpg",
+  "INT_007": "print/INT_007.jpg",
+  "INT_008": "print/INT_008.jpg",
+  "INT_009": "print/INT_009.jpg",
+  "PROJ_001": "print/PROJ_001.jpg",
+  "PROJ_002": "print/PROJ_002.jpg",
+  "PROJ_003": "print/PROJ_003.jpg",
+  "PROJ_004": "print/PROJ_004.jpg",
+  "PROJ_005": "print/PROJ_005.jpg",
+  "PROJ_006": "print/PROJ_006.jpg",
+  "PROJ_007": "print/PROJ_007.jpg",
+  "PROJ_008": "print/PROJ_008.jpg",
+  "T1": "print/T1.jpg",
+  "T2": "print/T2.jpg",
+  "T3": "print/T3.jpg",
+  "T4": "print/T4.jpg",
+  "T5": "print/T5.jpg",
+  "T6": "print/T6.jpg",
+  "T7": "print/T7.jpg",
+  "T8": "print/T8.jpg",
+  "T9": "print/T9.jpg",
+  "T10": "print/T10.jpg",
+  "T11": "print/T11.jpg",
+  "LOC_002": "print/LOC_002.jpg",
+  "LOC_004": "print/LOC_004.jpg",
+  "LOC_013": "print/LOC_013.jpg",
+  "LOC_015": "print/LOC_015.jpg",
+  "LOC_018": "print/LOC_018.jpg",
+  "LOC_020": "print/LOC_020.jpg",
+  "INT_010": "print/INT_010.jpg",
+  "PROJ_009": "print/PROJ_009.jpg"
  },
  "icons": {
   "LOC_001": "🏛️",
@@ -381,7 +394,123 @@
   "turnVideos": {},
   "turnAmbience": {}
  },
- "built": "2026-12-10T12:02:39.115Z",
+ "porTrackArt": {
+  "snt": [
+   "print/por_POR_150.jpg",
+   "print/por_POR_270.jpg",
+   "print/por_POR_244.jpg",
+   "print/por_POR_122.jpg"
+  ],
+  "mnc": [
+   "print/por_POR_298.jpg",
+   "print/por_POR_234.jpg",
+   "print/por_POR_192.jpg",
+   "print/por_POR_140.jpg"
+  ],
+  "antaragni": [
+   "print/por_POR_298.jpg",
+   "print/por_POR_234.jpg",
+   "print/por_POR_192.jpg",
+   "print/por_POR_140.jpg"
+  ],
+  "gns": [
+   "print/por_POR_318.jpg",
+   "print/por_POR_210.jpg",
+   "print/por_POR_92.jpg",
+   "print/por_POR_112.jpg"
+  ],
+  "ppoc": [
+   "print/por_POR_280.jpg",
+   "print/por_POR_182.jpg",
+   "print/por_POR_70.jpg",
+   "print/por_POR_102.jpg"
+  ],
+  "ecell": [
+   "print/por_POR_1_224.jpg",
+   "print/por_POR_1_234.jpg",
+   "print/por_POR_1_138.jpg",
+   "print/por_POR_1_44.jpg"
+  ],
+  "e_summit": [
+   "print/por_POR_1_224.jpg",
+   "print/por_POR_1_234.jpg",
+   "print/por_POR_1_138.jpg",
+   "print/por_POR_1_44.jpg"
+  ],
+  "cwc": [
+   "print/por_POR_1_258.jpg",
+   "print/por_POR_1_192.jpg",
+   "print/por_POR_1_128.jpg",
+   "print/por_POR_1_94.jpg"
+  ],
+  "election_commission": [
+   "print/por_POR_1_248.jpg",
+   "print/por_POR_1_174.jpg",
+   "print/por_POR_1_104.jpg",
+   "print/por_POR_1_114.jpg"
+  ],
+  "outreach": [
+   "print/por_POR_1_214.jpg",
+   "print/por_POR_1_152.jpg",
+   "print/por_POR_1_66.jpg",
+   "print/por_POR_1_84.jpg"
+  ],
+  "gymkhana": [
+   "print/por_POR_2_332.jpg",
+   "print/por_POR_2_118.jpg",
+   "print/por_POR_2_114.jpg",
+   "print/por_POR_2_88.jpg"
+  ],
+  "udghosh": [
+   "print/por_POR_2_342.jpg",
+   "print/por_POR_2_252.jpg",
+   "print/por_POR_2_102.jpg",
+   "print/por_POR_2_76.jpg"
+  ],
+  "vox_populi": [
+   "print/por_POR_2_318.jpg",
+   "print/por_POR_2_288.jpg",
+   "print/por_POR_2_170.jpg",
+   "print/por_POR_2_188.jpg"
+  ],
+  "techkriti": [
+   "print/por_POR_2_336.jpg",
+   "print/por_POR_2_184.jpg",
+   "print/por_POR_2_214.jpg",
+   "print/por_POR_2_66.jpg"
+  ],
+  "anc": [
+   "print/por_POR_2_204.jpg",
+   "print/por_POR_2_264.jpg",
+   "print/por_POR_2_156.jpg",
+   "print/por_POR_2_56.jpg"
+  ]
+ },
+ "_artSource": "Pictures from the printed board game (Physical_boardgame/iitk sim print), extracted with tools in the scratchpad.",
+ "buildingStyles": {
+  "_about": "How each building is modelled in 3D, after the real one: kanvinde = concrete grid with exposed brick (Achyut Kanvinde's academic core), library = Kelkar Library's wider upper floors, hall = brick hostel with balcony corridors and water tank, gym = vaulted roof, workshop = sawtooth roof, oat = open-air amphitheatre, clinic, sac, glass, modern, cafe.",
+  "LOC_001": "lhc",
+  "LOC_002": "kanvinde",
+  "LOC_003": "cafe",
+  "LOC_004": "workshop",
+  "LOC_005": "library",
+  "LOC_006": "kanvinde",
+  "LOC_007": "kanvinde",
+  "LOC_008": "kanvinde",
+  "LOC_009": "hall",
+  "LOC_010": "hall",
+  "LOC_011": "hall",
+  "LOC_012": "gym",
+  "LOC_013": "sac",
+  "LOC_014": "clinic",
+  "LOC_015": "modern",
+  "LOC_016": "glass",
+  "LOC_017": "sac",
+  "LOC_018": "hall",
+  "LOC_019": "oat",
+  "LOC_020": "modern"
+ },
+ "built": "2026-12-11T10:37:01.984Z",
  "locations": [
   {
    "id": "LOC_001",
@@ -398,8 +527,9 @@
     "Study": 14
    },
    "flavor": "The fluorescent hum never stops. You are one of two hundred people in this hall, each convinced the others understand the material better than they do.",
-   "art": "assets/cards/board/L03_LHC.png",
-   "icon": "🏛️"
+   "art": "assets/print/LOC_001.jpg",
+   "icon": "🏛️",
+   "style": "lhc"
   },
   {
    "id": "LOC_002",
@@ -416,8 +546,9 @@
     "Study": 14
    },
    "flavor": "The New Classroom Complex smells of chalk and quiet desperation. Professors pace the stage like they are lecturing to the void. You take notes and wonder if any of this will stick.",
-   "art": null,
-   "icon": "🏫"
+   "art": "assets/print/LOC_002.jpg",
+   "icon": "🏫",
+   "style": "kanvinde"
   },
   {
    "id": "LOC_003",
@@ -434,8 +565,9 @@
     "Stress": 1
    },
    "flavor": "The only place on campus where failure feels casual. You split a sandwich and pretend the assignment does not exist for exactly forty minutes. It helps more than it should.",
-   "art": "assets/cards/board/L04_CCD_Subway.png",
-   "icon": "☕"
+   "art": "assets/print/LOC_003.jpg",
+   "icon": "☕",
+   "style": "cafe"
   },
   {
    "id": "LOC_004",
@@ -452,8 +584,9 @@
     "Study": 14
    },
    "flavor": "The machines do not care about your GPA. Here, something either works or it does not. The first time your circuit powers on, you feel, briefly, like you belong here.",
-   "art": null,
-   "icon": "🔧"
+   "art": "assets/print/LOC_004.jpg",
+   "icon": "🔧",
+   "style": "workshop"
   },
   {
    "id": "LOC_005",
@@ -471,8 +604,9 @@
     "Study": 21
    },
    "flavor": "Seven floors of silence and the faint sound of someone crying in the stairwell. PKK is where hope goes to either survive or calcify into something harder.",
-   "art": "assets/cards/board/L01_PKK_Library.png",
-   "icon": "📖"
+   "art": "assets/print/LOC_005.jpg",
+   "icon": "📖",
+   "style": "library"
   },
   {
    "id": "LOC_006",
@@ -489,8 +623,9 @@
     "Study": 14
    },
    "flavor": "Three hours to do what the manual says takes one. Your partner reads the circuit diagram upside down. By the end you have both learned something the syllabus never mentions.",
-   "art": "assets/cards/board/L02_Lab_Session.png",
-   "icon": "🧪"
+   "art": "assets/print/LOC_006.jpg",
+   "icon": "🧪",
+   "style": "kanvinde"
   },
   {
    "id": "LOC_007",
@@ -507,8 +642,9 @@
     "Money": 1
    },
    "flavor": "You are paid to explain what you yourself are only beginning to understand. The juniors look at you like you have answers. You smile and check your own notes after they leave.",
-   "art": "assets/cards/board/L13_Work_TA.png",
-   "icon": "🧑‍🏫"
+   "art": "assets/print/LOC_007.jpg",
+   "icon": "🧑‍🏫",
+   "style": "kanvinde"
   },
   {
    "id": "LOC_008",
@@ -525,8 +661,9 @@
     "Research": 1
    },
    "flavor": "The lab runs on grant deadlines and stale coffee. Your name will appear on a paper no one outside this building will ever read. It still feels like the most meaningful thing you have done.",
-   "art": "assets/cards/board/L14_Research_Labs.png",
-   "icon": "🔬"
+   "art": "assets/print/LOC_008.jpg",
+   "icon": "🔬",
+   "style": "kanvinde"
   },
   {
    "id": "LOC_009",
@@ -542,8 +679,9 @@
     "Stress": 1
    },
    "flavor": "Three in the morning, someone knocks and asks if you want Maggi. You say yes. The deadlines are real but so is this, and right now this feels more real than anything else.",
-   "art": "assets/cards/board/L06_Hostel_Wing.png",
-   "icon": "🚪"
+   "art": "assets/print/LOC_009.jpg",
+   "icon": "🚪",
+   "style": "hall"
   },
   {
    "id": "LOC_010",
@@ -560,8 +698,9 @@
     "Stress": 1
    },
    "flavor": "The dal is always the same. The conversation never is. You eat quickly and stay for an hour anyway.",
-   "art": "assets/cards/board/L05_Hall_Canteen.png",
-   "icon": "🍛"
+   "art": "assets/print/LOC_010.jpg",
+   "icon": "🍛",
+   "style": "hall"
   },
   {
    "id": "LOC_011",
@@ -577,8 +716,9 @@
     "Stress": 1
    },
    "flavor": "You set four alarms and sleep through all of them. The dreams are about submission portals timing out. Still, you wake up less broken than you were.",
-   "art": "assets/cards/board/L07_Rest_Sleep.png",
-   "icon": "😴"
+   "art": "assets/print/LOC_011.jpg",
+   "icon": "😴",
+   "style": "hall"
   },
   {
    "id": "LOC_012",
@@ -594,8 +734,9 @@
     "Stress": 1
    },
    "flavor": "The basketball court does not care about your CGPA. For an hour you are just someone who is trying to make a shot. It is the most honest thing you will do all week.",
-   "art": "assets/cards/board/L08_Sports_Complex.png",
-   "icon": "🏀"
+   "art": "assets/print/LOC_012.jpg",
+   "icon": "🏀",
+   "style": "gym"
   },
   {
    "id": "LOC_013",
@@ -611,8 +752,9 @@
     "Stress": 1
    },
    "flavor": "Rehearsal runs until midnight. The performance lasts forty minutes. No one who was not there will understand why it mattered. That is exactly why it did.",
-   "art": null,
-   "icon": "🎤"
+   "art": "assets/print/LOC_013.jpg",
+   "icon": "🎤",
+   "style": "sac"
   },
   {
    "id": "LOC_014",
@@ -629,8 +771,9 @@
     "Stress": 1
    },
    "flavor": "The doctor has seen every variety of exhaustion this institution produces. She does not judge. She prescribes rest with the gravity of someone who knows it will not happen.",
-   "art": "assets/cards/board/L11_Health_Centre.png",
-   "icon": "🩺"
+   "art": "assets/print/LOC_014.jpg",
+   "icon": "🩺",
+   "style": "clinic"
   },
   {
    "id": "LOC_015",
@@ -647,8 +790,9 @@
     "Study": 21
    },
    "flavor": "The department smells like old whiteboard markers and the anxiety of students who chose correctly and those who did not. Every corridor is a proof that specialisation costs something.",
-   "art": null,
-   "icon": "🏗️"
+   "art": "assets/print/LOC_015.jpg",
+   "icon": "🏗️",
+   "style": "modern"
   },
   {
    "id": "LOC_016",
@@ -665,8 +809,9 @@
     "Product": 1
    },
    "flavor": "The idea sounds better at night. In the morning, the pitch deck still needs three more slides and nobody agrees on the business model. You stay anyway. This might be the thing.",
-   "art": "assets/cards/board/L12_Startup_Hub.png",
-   "icon": "🚀"
+   "art": "assets/print/LOC_016.jpg",
+   "icon": "🚀",
+   "style": "glass"
   },
   {
    "id": "LOC_017",
@@ -682,8 +827,9 @@
     "Social": 1
    },
    "flavor": "The meetings go two hours past their scheduled end. Nothing is simple, everyone has a constituency, and somehow, by the end, something gets decided. This is how things move.",
-   "art": "assets/cards/board/L10_Student_Senate.png",
-   "icon": "🗳️"
+   "art": "assets/print/LOC_017.jpg",
+   "icon": "🗳️",
+   "style": "sac"
   },
   {
    "id": "LOC_018",
@@ -700,8 +846,9 @@
     "Stress": 1
    },
    "flavor": "One in the morning, after the library closes and before the birds start. You eat a paratha and talk about everything except the thing that is actually wrong. It helps exactly that much.",
-   "art": null,
-   "icon": "🌙"
+   "art": "assets/print/LOC_018.jpg",
+   "icon": "🌙",
+   "style": "hall"
   },
   {
    "id": "LOC_019",
@@ -718,8 +865,9 @@
     "Stress": 1
    },
    "flavor": "The night smells like damp grass and cheap speakers. The act is terrible or transcendent, you cannot tell which. You feel something unlock in you that no elective ever could.",
-   "art": "assets/cards/board/L09_OAT.png",
-   "icon": "🎸"
+   "art": "assets/print/LOC_019.jpg",
+   "icon": "🎸",
+   "style": "oat"
   },
   {
    "id": "LOC_020",
@@ -736,8 +884,9 @@
     "Algo": 1
    },
    "flavor": "The wall has names and companies and numbers. You scan it for someone like you and find no one. Then you put your head down and start drafting the cover letter anyway.",
-   "art": null,
-   "icon": "📋"
+   "art": "assets/print/LOC_020.jpg",
+   "icon": "📋",
+   "style": "modern"
   }
  ],
  "friction": [
@@ -754,7 +903,7 @@
     "Stress": 2
    },
    "flavor": "A senior spots you at MT looking entirely burnt out and buys you a cold coffee. Hearing 'everyone fails this course' drops your stress instantly.",
-   "art": "assets/cards/events/E01_Wing_Treat.png"
+   "art": "assets/print/EVT_001.jpg"
   },
   {
    "id": "EVT_002",
@@ -768,7 +917,7 @@
     "Study": 5
    },
    "flavor": "You overslept for an 8 AM lecture, but a wingmate clutched the proxy. You saved your attendance, but completely missed the core concepts.",
-   "art": "assets/cards/events/E02_Proxy_Legend.png"
+   "art": "assets/print/EVT_002.jpg"
   },
   {
    "id": "EVT_003",
@@ -785,7 +934,7 @@
     "Stress": 1
    },
    "flavor": "The wing decides to pirate a movie at 2 AM. You sacrifice a block of time, but pure, unadulterated bonding restores your mind.",
-   "art": "assets/cards/events/E03_Movie_Night.png"
+   "art": "assets/print/EVT_003.jpg"
   },
   {
    "id": "EVT_004",
@@ -799,7 +948,7 @@
     "Study": 5
    },
    "flavor": "You find someone in the PKK Library who actually understands the assignment. A highly productive, collaborative session ensues.",
-   "art": "assets/cards/events/E04_Study_Partner.png"
+   "art": "assets/print/EVT_004.jpg"
   },
   {
    "id": "EVT_005",
@@ -816,7 +965,7 @@
     "Stress": 1
    },
    "flavor": "You offer to pay for the group's Maggi at the Hall Canteen. It costs you a little pocket money, but the goodwill is worth it.",
-   "art": "assets/cards/events/E05_Canteen_Treat.png"
+   "art": "assets/print/EVT_005.jpg"
   },
   {
    "id": "EVT_006",
@@ -832,7 +981,7 @@
    },
    "gain": {},
    "flavor": "The paneer from the night canteen betrayed you. You lose a time block to the washroom and feel utterly drained.",
-   "art": "assets/cards/events/E06_Food_Poisoning.png"
+   "art": "assets/print/EVT_006.jpg"
   },
   {
    "id": "EVT_007",
@@ -846,7 +995,7 @@
    },
    "gain": {},
    "flavor": "The professor walks in, locks the doors, and writes two questions on the board. You were not ready.",
-   "art": "assets/cards/events/E07_Surprise_Quiz.png"
+   "art": "assets/print/EVT_007.jpg"
   },
   {
    "id": "EVT_008",
@@ -861,7 +1010,7 @@
    },
    "gain": {},
    "flavor": "Club politics spill over into the hostel wing. You spend an hour mediating a fight that shouldn't even exist.",
-   "art": "assets/cards/events/E08_Festival_Drama.png"
+   "art": "assets/print/EVT_008.jpg"
   },
   {
    "id": "EVT_009",
@@ -876,7 +1025,7 @@
    },
    "gain": {},
    "flavor": "You are running late to LHC and your cycle tire goes flat. You have to pay the repair shop and walk the rest of the way.",
-   "art": "assets/cards/events/E09_Bicycle_Puncture.png"
+   "art": "assets/print/EVT_009.jpg"
   },
   {
    "id": "EVT_010",
@@ -891,7 +1040,7 @@
    },
    "gain": {},
    "flavor": "Your code was compiling perfectly until the screen went blue. The pure panic of losing unsaved progress takes years off your life.",
-   "art": "assets/cards/events/E10_Laptop_Crash.png"
+   "art": "assets/print/EVT_010.jpg"
   },
   {
    "id": "EVT_011",
@@ -907,7 +1056,7 @@
     "Stress": 2
    },
    "flavor": "A package arrives from home. Snacks, cash, and a letter. For a moment, you forget about the mid-sems.",
-   "art": "assets/cards/events/E11_Care_Package.png"
+   "art": "assets/print/EVT_011.jpg"
   },
   {
    "id": "EVT_012",
@@ -922,7 +1071,7 @@
     "Stress": 1
    },
    "flavor": "You walk past the OAT and someone is playing a guitar. You sit on the grass for an hour and just breathe.",
-   "art": "assets/cards/events/E12_OAT_Jam_Session.png"
+   "art": "assets/print/EVT_012.jpg"
   },
   {
    "id": "EVT_013",
@@ -937,7 +1086,7 @@
    },
    "gain": {},
    "flavor": "The oscilloscope in your bay is fried. You waste a time block waiting for the TA to find a replacement.",
-   "art": "assets/cards/events/E13_Lab_Equipment_Broken.png"
+   "art": "assets/print/EVT_013.jpg"
   },
   {
    "id": "EVT_014",
@@ -952,7 +1101,7 @@
     "Stress": 1
    },
    "flavor": "After staring at the same proof for an hour, the logic suddenly clicks. A massive wave of relief and understanding washes over you.",
-   "art": "assets/cards/events/E14_Library_Eureka.png"
+   "art": "assets/print/EVT_014.jpg"
   },
   {
    "id": "EVT_015",
@@ -967,7 +1116,7 @@
     "Stress": 2
    },
    "flavor": "The administration declares a sudden holiday due to intense heat. The collective sigh of relief from the student body is deafening.",
-   "art": "assets/cards/events/E15_Unexpected_Holiday.png"
+   "art": "assets/print/EVT_015.jpg"
   }
  ],
  "friends": [
@@ -991,7 +1140,7 @@
    "bonus": {},
    "passive": "Provides a constant baseline of sanity.",
    "flavor": "Someone to eat Maggi with at 3 AM when the code won't compile.",
-   "art": "assets/cards/friends/SC01_Hostel_Wingmate.png"
+   "art": "assets/print/SC_01.jpg"
   },
   {
    "id": "SC_02",
@@ -1013,7 +1162,7 @@
    "bonus": {},
    "passive": "Shares notes but induces slight imposter syndrome.",
    "flavor": "They always finish the assignment two days early. It's annoying but useful.",
-   "art": "assets/cards/friends/SC04_Helpful_Batchmate.png"
+   "art": "assets/print/SC_02.jpg"
   },
   {
    "id": "SC_03",
@@ -1034,7 +1183,7 @@
    },
    "passive": "Unlocks advanced portfolio insights.",
    "flavor": "They hand down legacy project code and harsh truths about the industry.",
-   "art": "assets/cards/friends/SC06_Department_Senior.png"
+   "art": "assets/print/SC_03.jpg"
   },
   {
    "id": "SC_04",
@@ -1056,7 +1205,7 @@
    "bonus": {},
    "passive": "Knows exactly who to call to bypass campus bureaucracy.",
    "flavor": "Always has a proxy ready but you always end up paying for their coffee.",
-   "art": "assets/cards/friends/SC20_Jugaad_Friend.png"
+   "art": "assets/print/SC_04.jpg"
   },
   {
    "id": "SC_05",
@@ -1078,7 +1227,7 @@
    },
    "passive": "Grants access to closed lab resources.",
    "flavor": "Demanding but brilliant. A single recommendation letter from them changes everything.",
-   "art": "assets/cards/friends/SC08_Research_Professor.png"
+   "art": "assets/print/SC_05.jpg"
   },
   {
    "id": "SC_06",
@@ -1101,7 +1250,7 @@
    },
    "passive": "Buffers your academic grading curve.",
    "flavor": "They grade your papers and occasionally vent to you about the Professor.",
-   "art": "assets/cards/friends/SC07_Teaching_Assistant.png"
+   "art": "assets/print/SC_06.jpg"
   },
   {
    "id": "SC_07",
@@ -1124,7 +1273,7 @@
    },
    "passive": "Navigates festival politics for you.",
    "flavor": "A master of SAC operations. They know how to get budgets approved.",
-   "art": "assets/cards/friends/SC10_Club_Senior.png"
+   "art": "assets/print/SC_07.jpg"
   },
   {
    "id": "SC_08",
@@ -1146,7 +1295,7 @@
    },
    "passive": "Prepares you for the SPO whiteboard interviews.",
    "flavor": "An alumni who returns just to mock your resume and then fix it.",
-   "art": "assets/cards/friends/SC14_Industry_Mentor.png"
+   "art": "assets/print/SC_08.jpg"
   }
  ],
  "por": [
@@ -1167,7 +1316,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Council_1_Volunteer.png",
+   "art": "assets/print/por_POR_2_204.jpg",
    "ladder": "anc",
    "ladderName": "AnC — Alumni & Corporate Relations"
   },
@@ -1196,7 +1345,7 @@
      "id": "OPP_001"
     }
    ],
-   "art": "assets/cards/por/POR_Council_2_Secretary.png",
+   "art": "assets/print/por_POR_2_264.jpg",
    "ladder": "anc",
    "ladderName": "AnC — Alumni & Corporate Relations"
   },
@@ -1225,7 +1374,7 @@
      "id": "OPP_002"
     }
    ],
-   "art": "assets/cards/por/POR_Council_3_Coordinator.png",
+   "art": "assets/print/por_POR_2_156.jpg",
    "ladder": "anc",
    "ladderName": "AnC — Alumni & Corporate Relations"
   },
@@ -1254,7 +1403,7 @@
      "id": "OPP_003"
     }
    ],
-   "art": "assets/cards/por/POR_Council_4_Head.png",
+   "art": "assets/print/por_POR_2_56.jpg",
    "ladder": "anc",
    "ladderName": "AnC — Alumni & Corporate Relations"
   },
@@ -1275,7 +1424,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Council_1_Volunteer.png",
+   "art": "assets/print/por_POR_318.jpg",
    "ladder": "gns",
    "ladderName": "Games & Sports Council"
   },
@@ -1304,7 +1453,7 @@
      "id": "OPP_005"
     }
    ],
-   "art": "assets/cards/por/POR_Council_2_Secretary.png",
+   "art": "assets/print/por_POR_210.jpg",
    "ladder": "gns",
    "ladderName": "Games & Sports Council"
   },
@@ -1333,7 +1482,7 @@
      "id": "OPP_006"
     }
    ],
-   "art": "assets/cards/por/POR_Council_3_Coordinator.png",
+   "art": "assets/print/por_POR_92.jpg",
    "ladder": "gns",
    "ladderName": "Games & Sports Council"
   },
@@ -1362,7 +1511,7 @@
      "id": "OPP_007"
     }
    ],
-   "art": "assets/cards/por/POR_Council_4_Head.png",
+   "art": "assets/print/por_POR_112.jpg",
    "ladder": "gns",
    "ladderName": "Games & Sports Council"
   },
@@ -1383,7 +1532,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Council_1_Volunteer.png",
+   "art": "assets/print/por_POR_298.jpg",
    "ladder": "mnc",
    "ladderName": "Media & Comm. Council"
   },
@@ -1412,7 +1561,7 @@
      "id": "OPP_009"
     }
    ],
-   "art": "assets/cards/por/POR_Council_2_Secretary.png",
+   "art": "assets/print/por_POR_234.jpg",
    "ladder": "mnc",
    "ladderName": "Media & Comm. Council"
   },
@@ -1441,7 +1590,7 @@
      "id": "OPP_010"
     }
    ],
-   "art": "assets/cards/por/POR_Council_3_Coordinator.png",
+   "art": "assets/print/por_POR_192.jpg",
    "ladder": "mnc",
    "ladderName": "Media & Comm. Council"
   },
@@ -1470,7 +1619,7 @@
      "id": "OPP_011"
     }
    ],
-   "art": "assets/cards/por/POR_Council_4_Head.png",
+   "art": "assets/print/por_POR_140.jpg",
    "ladder": "mnc",
    "ladderName": "Media & Comm. Council"
   },
@@ -1491,7 +1640,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Council_1_Volunteer.png",
+   "art": "assets/print/por_POR_150.jpg",
    "ladder": "snt",
    "ladderName": "Science & Tech Council"
   },
@@ -1520,7 +1669,7 @@
      "id": "OPP_013"
     }
    ],
-   "art": "assets/cards/por/POR_Council_2_Secretary.png",
+   "art": "assets/print/por_POR_270.jpg",
    "ladder": "snt",
    "ladderName": "Science & Tech Council"
   },
@@ -1549,7 +1698,7 @@
      "id": "OPP_014"
     }
    ],
-   "art": "assets/cards/por/POR_Council_3_Coordinator.png",
+   "art": "assets/print/por_POR_244.jpg",
    "ladder": "snt",
    "ladderName": "Science & Tech Council"
   },
@@ -1578,7 +1727,7 @@
      "id": "OPP_015"
     }
    ],
-   "art": "assets/cards/por/POR_Council_4_Head.png",
+   "art": "assets/print/por_POR_122.jpg",
    "ladder": "snt",
    "ladderName": "Science & Tech Council"
   },
@@ -1599,7 +1748,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Cells_1_Volunteer.png",
+   "art": "assets/print/por_POR_1_224.jpg",
    "ladder": "ecell",
    "ladderName": "E-Cell"
   },
@@ -1628,7 +1777,7 @@
      "id": "OPP_017"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_2_Secretary.png",
+   "art": "assets/print/por_POR_1_234.jpg",
    "ladder": "ecell",
    "ladderName": "E-Cell"
   },
@@ -1657,7 +1806,7 @@
      "id": "OPP_018"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_3_Head.png",
+   "art": "assets/print/por_POR_1_138.jpg",
    "ladder": "ecell",
    "ladderName": "E-Cell"
   },
@@ -1687,7 +1836,7 @@
      "id": "OPP_019"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_4_Overall_Coordinator.png",
+   "art": "assets/print/por_POR_1_44.jpg",
    "ladder": "ecell",
    "ladderName": "E-Cell"
   },
@@ -1708,7 +1857,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Cells_1_Volunteer.png",
+   "art": "assets/print/por_POR_1_248.jpg",
    "ladder": "election_commission",
    "ladderName": "Election Commission"
   },
@@ -1737,7 +1886,7 @@
      "id": "OPP_021"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_2_Secretary.png",
+   "art": "assets/print/por_POR_1_174.jpg",
    "ladder": "election_commission",
    "ladderName": "Election Commission"
   },
@@ -1766,7 +1915,7 @@
      "id": "OPP_022"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_3_Head.png",
+   "art": "assets/print/por_POR_1_104.jpg",
    "ladder": "election_commission",
    "ladderName": "Election Commission"
   },
@@ -1796,7 +1945,7 @@
      "id": "OPP_023"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_4_Overall_Coordinator.png",
+   "art": "assets/print/por_POR_1_114.jpg",
    "ladder": "election_commission",
    "ladderName": "Election Commission"
   },
@@ -1817,7 +1966,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Cells_1_Volunteer.png",
+   "art": "assets/print/por_POR_1_258.jpg",
    "ladder": "cwc",
    "ladderName": "CWC — Cultural"
   },
@@ -1846,7 +1995,7 @@
      "id": "OPP_025"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_2_Secretary.png",
+   "art": "assets/print/por_POR_1_192.jpg",
    "ladder": "cwc",
    "ladderName": "CWC — Cultural"
   },
@@ -1875,7 +2024,7 @@
      "id": "OPP_026"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_3_Head.png",
+   "art": "assets/print/por_POR_1_128.jpg",
    "ladder": "cwc",
    "ladderName": "CWC — Cultural"
   },
@@ -1905,7 +2054,7 @@
      "id": "OPP_027"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_4_Overall_Coordinator.png",
+   "art": "assets/print/por_POR_1_94.jpg",
    "ladder": "cwc",
    "ladderName": "CWC — Cultural"
   },
@@ -1926,7 +2075,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Cells_1_Volunteer.png",
+   "art": "assets/print/por_POR_1_214.jpg",
    "ladder": "outreach",
    "ladderName": "Outreach Cell"
   },
@@ -1955,7 +2104,7 @@
      "id": "OPP_029"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_2_Secretary.png",
+   "art": "assets/print/por_POR_1_152.jpg",
    "ladder": "outreach",
    "ladderName": "Outreach Cell"
   },
@@ -1984,7 +2133,7 @@
      "id": "OPP_030"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_3_Head.png",
+   "art": "assets/print/por_POR_1_66.jpg",
    "ladder": "outreach",
    "ladderName": "Outreach Cell"
   },
@@ -2014,7 +2163,7 @@
      "id": "OPP_031"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_4_Overall_Coordinator.png",
+   "art": "assets/print/por_POR_1_84.jpg",
    "ladder": "outreach",
    "ladderName": "Outreach Cell"
   },
@@ -2035,7 +2184,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Cells_1_Volunteer.png",
+   "art": "assets/print/por_POR_2_318.jpg",
    "ladder": "vox_populi",
    "ladderName": "Vox Populi"
   },
@@ -2064,7 +2213,7 @@
      "id": "OPP_033"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_2_Secretary.png",
+   "art": "assets/print/por_POR_2_288.jpg",
    "ladder": "vox_populi",
    "ladderName": "Vox Populi"
   },
@@ -2093,7 +2242,7 @@
      "id": "OPP_034"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_3_Head.png",
+   "art": "assets/print/por_POR_2_170.jpg",
    "ladder": "vox_populi",
    "ladderName": "Vox Populi"
   },
@@ -2123,7 +2272,7 @@
      "id": "OPP_035"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_4_Overall_Coordinator.png",
+   "art": "assets/print/por_POR_2_188.jpg",
    "ladder": "vox_populi",
    "ladderName": "Vox Populi"
   },
@@ -2144,7 +2293,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Cells_1_Volunteer.png",
+   "art": "assets/print/por_POR_280.jpg",
    "ladder": "ppoc",
    "ladderName": "PPOC — Photography"
   },
@@ -2173,7 +2322,7 @@
      "id": "OPP_037"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_2_Secretary.png",
+   "art": "assets/print/por_POR_182.jpg",
    "ladder": "ppoc",
    "ladderName": "PPOC — Photography"
   },
@@ -2202,7 +2351,7 @@
      "id": "OPP_038"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_3_Head.png",
+   "art": "assets/print/por_POR_70.jpg",
    "ladder": "ppoc",
    "ladderName": "PPOC — Photography"
   },
@@ -2232,7 +2381,7 @@
      "id": "OPP_039"
     }
    ],
-   "art": "assets/cards/por/POR_Cells_4_Overall_Coordinator.png",
+   "art": "assets/print/por_POR_102.jpg",
    "ladder": "ppoc",
    "ladderName": "PPOC — Photography"
   },
@@ -2253,7 +2402,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Festival_1_Volunteer.png",
+   "art": "assets/print/por_POR_298.jpg",
    "ladder": "antaragni",
    "ladderName": "Antaragni — Cultural Fest"
   },
@@ -2282,7 +2431,7 @@
      "id": "OPP_041"
     }
    ],
-   "art": "assets/cards/por/POR_Festival_2_Secretary.png",
+   "art": "assets/print/por_POR_234.jpg",
    "ladder": "antaragni",
    "ladderName": "Antaragni — Cultural Fest"
   },
@@ -2311,7 +2460,7 @@
      "id": "OPP_042"
     }
    ],
-   "art": "assets/cards/por/POR_Festival_3_Organiser.png",
+   "art": "assets/print/por_POR_192.jpg",
    "ladder": "antaragni",
    "ladderName": "Antaragni — Cultural Fest"
   },
@@ -2341,7 +2490,7 @@
      "id": "OPP_043"
     }
    ],
-   "art": "assets/cards/por/POR_Festival_4_Fest_Coordinator.png",
+   "art": "assets/print/por_POR_140.jpg",
    "ladder": "antaragni",
    "ladderName": "Antaragni — Cultural Fest"
   },
@@ -2362,7 +2511,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Festival_1_Volunteer.png",
+   "art": "assets/print/por_POR_2_336.jpg",
    "ladder": "techkriti",
    "ladderName": "Techkriti — Tech Fest"
   },
@@ -2391,7 +2540,7 @@
      "id": "OPP_045"
     }
    ],
-   "art": "assets/cards/por/POR_Festival_2_Secretary.png",
+   "art": "assets/print/por_POR_2_184.jpg",
    "ladder": "techkriti",
    "ladderName": "Techkriti — Tech Fest"
   },
@@ -2420,7 +2569,7 @@
      "id": "OPP_046"
     }
    ],
-   "art": "assets/cards/por/POR_Festival_3_Organiser.png",
+   "art": "assets/print/por_POR_2_214.jpg",
    "ladder": "techkriti",
    "ladderName": "Techkriti — Tech Fest"
   },
@@ -2450,7 +2599,7 @@
      "id": "OPP_047"
     }
    ],
-   "art": "assets/cards/por/POR_Festival_4_Fest_Coordinator.png",
+   "art": "assets/print/por_POR_2_66.jpg",
    "ladder": "techkriti",
    "ladderName": "Techkriti — Tech Fest"
   },
@@ -2471,7 +2620,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Festival_1_Volunteer.png",
+   "art": "assets/print/por_POR_2_342.jpg",
    "ladder": "udghosh",
    "ladderName": "Udghosh — Sports Fest"
   },
@@ -2500,7 +2649,7 @@
      "id": "OPP_049"
     }
    ],
-   "art": "assets/cards/por/POR_Festival_2_Secretary.png",
+   "art": "assets/print/por_POR_2_252.jpg",
    "ladder": "udghosh",
    "ladderName": "Udghosh — Sports Fest"
   },
@@ -2529,7 +2678,7 @@
      "id": "OPP_050"
     }
    ],
-   "art": "assets/cards/por/POR_Festival_3_Organiser.png",
+   "art": "assets/print/por_POR_2_102.jpg",
    "ladder": "udghosh",
    "ladderName": "Udghosh — Sports Fest"
   },
@@ -2559,7 +2708,7 @@
      "id": "OPP_051"
     }
    ],
-   "art": "assets/cards/por/POR_Festival_4_Fest_Coordinator.png",
+   "art": "assets/print/por_POR_1_44.jpg",
    "ladder": "udghosh",
    "ladderName": "Udghosh — Sports Fest"
   },
@@ -2580,7 +2729,7 @@
    },
    "gain": {},
    "req": [],
-   "art": "assets/cards/por/POR_Gymkhana_1_Volunteer.png",
+   "art": "assets/print/por_POR_2_332.jpg",
    "ladder": "gymkhana",
    "ladderName": "Students' Gymkhana"
   },
@@ -2609,7 +2758,7 @@
      "id": "OPP_053"
     }
    ],
-   "art": "assets/cards/por/POR_Gymkhana_2_Senator.png",
+   "art": "assets/print/por_POR_2_118.jpg",
    "ladder": "gymkhana",
    "ladderName": "Students' Gymkhana"
   },
@@ -2638,7 +2787,7 @@
      "id": "OPP_054"
     }
    ],
-   "art": "assets/cards/por/POR_Gymkhana_3_General_Secretary.png",
+   "art": "assets/print/por_POR_2_114.jpg",
    "ladder": "gymkhana",
    "ladderName": "Students' Gymkhana"
   },
@@ -2673,7 +2822,7 @@
      "min": 8
     }
    ],
-   "art": "assets/cards/por/POR_Gymkhana_4_President.png",
+   "art": "assets/print/por_POR_2_88.jpg",
    "ladder": "gymkhana",
    "ladderName": "Students' Gymkhana"
   }
@@ -2694,7 +2843,7 @@
     "Algo": 1
    },
    "req": [],
-   "art": "assets/cards/projects/P1_Intro_to_Python.png"
+   "art": "assets/print/PROJ_001.jpg"
   },
   {
    "id": "PROJ_002",
@@ -2711,7 +2860,7 @@
     "Algo": 2
    },
    "req": [],
-   "art": "assets/cards/projects/P2_CP_Ladder_Grind.png"
+   "art": "assets/print/PROJ_002.jpg"
   },
   {
    "id": "PROJ_003",
@@ -2730,7 +2879,7 @@
     "Research": 1
    },
    "req": [],
-   "art": "assets/cards/projects/P3_Data_Analytics_Project.png"
+   "art": "assets/print/PROJ_003.jpg"
   },
   {
    "id": "PROJ_004",
@@ -2748,7 +2897,7 @@
     "Product": 2
    },
    "req": [],
-   "art": "assets/cards/projects/P4_Product_UIUX_Build.png"
+   "art": "assets/print/PROJ_004.jpg"
   },
   {
    "id": "PROJ_005",
@@ -2766,7 +2915,7 @@
     "Research": 2
    },
    "req": [],
-   "art": "assets/cards/projects/P5_Core_Engineering_Project.png"
+   "art": "assets/print/PROJ_005.jpg"
   },
   {
    "id": "PROJ_006",
@@ -2784,7 +2933,7 @@
     "Product": 1
    },
    "req": [],
-   "art": "assets/cards/projects/P6_Open_Source_Contribution.png"
+   "art": "assets/print/PROJ_006.jpg"
   },
   {
    "id": "PROJ_007",
@@ -2804,7 +2953,7 @@
     "Research": 3
    },
    "req": [],
-   "art": "assets/cards/projects/P7_Advanced_ML_Research.png"
+   "art": "assets/print/PROJ_007.jpg"
   },
   {
    "id": "PROJ_008",
@@ -2823,7 +2972,7 @@
     "Product": 3
    },
    "req": [],
-   "art": "assets/cards/projects/P8_Startup_MVP_Development.png"
+   "art": "assets/print/PROJ_008.jpg"
   },
   {
    "id": "PROJ_009",
@@ -2842,7 +2991,7 @@
     "Research": 4
    },
    "req": [],
-   "art": null
+   "art": "assets/print/PROJ_009.jpg"
   }
  ],
  "interns": [
@@ -2867,7 +3016,7 @@
      "min": 2
     }
    ],
-   "art": "assets/cards/internships/I6_Software_Development_Intern.png"
+   "art": "assets/print/INT_001.jpg"
   },
   {
    "id": "INT_002",
@@ -2897,7 +3046,7 @@
      "min": 2
     }
    ],
-   "art": "assets/cards/internships/I7_ML_AI_Intern.png"
+   "art": "assets/print/INT_002.jpg"
   },
   {
    "id": "INT_003",
@@ -2926,7 +3075,7 @@
      "min": 8.5
     }
    ],
-   "art": "assets/cards/internships/I8_Quantitative_Intern.png"
+   "art": "assets/print/INT_003.jpg"
   },
   {
    "id": "INT_004",
@@ -2955,7 +3104,7 @@
      "min": 7.5
     }
    ],
-   "art": "assets/cards/internships/I9_Data_Analyst_Intern.png"
+   "art": "assets/print/INT_004.jpg"
   },
   {
    "id": "INT_005",
@@ -2985,7 +3134,7 @@
      "min": 2
     }
    ],
-   "art": "assets/cards/internships/I2_Research_Intern.png"
+   "art": "assets/print/INT_005.jpg"
   },
   {
    "id": "INT_006",
@@ -3014,7 +3163,7 @@
      "min": 1
     }
    ],
-   "art": "assets/cards/internships/I3_APM_Intern.png"
+   "art": "assets/print/INT_006.jpg"
   },
   {
    "id": "INT_007",
@@ -3044,7 +3193,7 @@
      "min": 8
     }
    ],
-   "art": "assets/cards/internships/I4_Consulting_Intern.png"
+   "art": "assets/print/INT_007.jpg"
   },
   {
    "id": "INT_008",
@@ -3073,7 +3222,7 @@
      "min": 7.5
     }
    ],
-   "art": "assets/cards/internships/I5_Core_Engineering_Intern.png"
+   "art": "assets/print/INT_008.jpg"
   },
   {
    "id": "INT_009",
@@ -3099,7 +3248,7 @@
      "min": 2
     }
    ],
-   "art": "assets/cards/internships/I1_Startup_Founder_Intern.png"
+   "art": "assets/print/INT_009.jpg"
   },
   {
    "id": "INT_010",
@@ -3128,7 +3277,7 @@
      "min": 1
     }
    ],
-   "art": null
+   "art": "assets/print/INT_010.jpg"
   }
  ],
  "companies": [
@@ -3399,7 +3548,7 @@
     "Before the first quiz put a dent in our name."
    ],
    "network": "Freshers, batchmates",
-   "art": "assets/cards/semester/T01_Sem1_Orientation.png"
+   "art": "assets/print/T1.jpg"
   },
   {
    "turn": 2,
@@ -3415,7 +3564,7 @@
     "Learning survival inside the lecture hall."
    ],
    "network": "Seniors, club members",
-   "art": "assets/cards/semester/T02_Sem2_Reality_Check.png"
+   "art": "assets/print/T2.jpg"
   },
   {
    "turn": 3,
@@ -3431,7 +3580,7 @@
     "In the core of the crucible, shadows are lit."
    ],
    "network": "Professors, department seniors",
-   "art": "assets/cards/semester/T03_Sem3_Core_Crucible.png"
+   "art": "assets/print/T3.jpg"
   },
   {
    "turn": 4,
@@ -3447,7 +3596,7 @@
     "We found our true brothers in academic zones."
    ],
    "network": "Lab partners, Teaching Assistants (TAs)",
-   "art": "assets/cards/semester/T04_Sem4_Labs.png"
+   "art": "assets/print/T4.jpg"
   },
   {
    "turn": 5,
@@ -3463,7 +3612,7 @@
     "As we stand at the fork where the roads are aligned."
    ],
    "network": "SPO officers, company recruiters",
-   "art": "assets/cards/semester/T05_Interlude.png"
+   "art": "assets/print/T5.jpg"
   },
   {
    "turn": 6,
@@ -3478,7 +3627,7 @@
     "Just trying to figure the steps to our way."
    ],
    "network": "Open elective batchmates, project guides",
-   "art": "assets/cards/semester/T06_Sem5_Figuring_Out.png"
+   "art": "assets/print/T6.jpg"
   },
   {
    "turn": 7,
@@ -3494,7 +3643,7 @@
     "Leaving the ghosts of our doubts far behind."
    ],
    "network": "Fest coordinators, research supervisors",
-   "art": "assets/cards/semester/T07_Sem6_Glimmer.png"
+   "art": "assets/print/T7.jpg"
   },
   {
    "turn": 8,
@@ -3510,7 +3659,7 @@
     "To see how the weight of the future would feel."
    ],
    "network": "Co-interns, industry mentors",
-   "art": "assets/cards/semester/T08_Summer_Divide.png"
+   "art": "assets/print/T8.jpg"
   },
   {
    "turn": 9,
@@ -3523,7 +3672,7 @@
     "We burned our stress in the festival lights, ignoring the looming winter of adulthood."
    ],
    "network": "Placement coordinators",
-   "art": "assets/cards/semester/T09_Sem7_Last_Fests.png"
+   "art": "assets/print/T9.jpg"
   },
   {
    "turn": 10,
@@ -3536,7 +3685,7 @@
     "A signature on a page, a massive exhale, the closing of a chapter."
    ],
    "network": "Corporate Recruiters, HR, SPO Team",
-   "art": "assets/cards/semester/T10_Placement_Drive.png"
+   "art": "assets/print/T10.jpg"
   },
   {
    "turn": 11,
@@ -3552,7 +3701,7 @@
     "And we leave as the eagles that flew from the nest."
    ],
    "network": "Lifelong friends, graduating batchmates",
-   "art": "assets/cards/semester/T11_Sem8_Final_Goodbye.png"
+   "art": "assets/print/T11.jpg"
   }
  ]
 }; })(typeof window !== 'undefined' ? window : globalThis);

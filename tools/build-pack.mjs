@@ -68,7 +68,7 @@ function parseReq(str, nameToId) {
 // ---------- Decks ----------
 const locations = csv('locations.csv').filter(r => r.ID).map(r => ({
   id: r.ID, kind: 'location', name: r.Location_Name, zone: r.Zone, unlock: num(r.Sem_Unlocked),
-  cost: strip(costOf(r)), gain: strip(gainOf(r)), flavor: r.Flavor_Text, art: art(r.ID), icon: meta.icons?.[r.ID] || '📍',
+  cost: strip(costOf(r)), gain: strip(gainOf(r)), flavor: r.Flavor_Text, art: art(r.ID), icon: meta.icons?.[r.ID] || '📍', style: meta.buildingStyles?.[r.ID] || null,
 }));
 
 const friction = csv('friction.csv').map(r => ({
@@ -110,7 +110,8 @@ const por = porRows.map(r => {
     id: r.ID, kind: 'por', key: r['Card Name'], name: porRole(r['Card Name']), track, trackName: t.name, group: t.group, tier: tr,
     semStart: num(r.Sem_Start), semEnd: num(r.Sem_End), cost: strip(costOf(r)), gain: strip(gainOf(r)),
     req: parseReq(r.Req_Prerequisite, porNameToId),
-    art: meta.porArt?.[t.group]?.[tr - 1] ? meta.artBase + meta.porArt[t.group][tr - 1] : null,
+    // each team's own picture for this rung if the pack has one, else the group's shared picture
+    art: meta.porTrackArt?.[track]?.[tr - 1] ? meta.artBase + meta.porTrackArt[track][tr - 1] : meta.porArt?.[t.group]?.[tr - 1] ? meta.artBase + meta.porArt[t.group][tr - 1] : null,
   };
 });
 

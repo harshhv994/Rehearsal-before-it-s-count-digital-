@@ -1,7 +1,7 @@
 # Campus packs — adding a new campus
 
 The engine knows nothing about IIT Kanpur. Everything campus-specific lives in a **pack**:
-places, events, clubs, internships, companies, the 11-turn narrative, art, sounds and rule numbers.
+places, events, clubs, internships, companies, the 11-turn narrative, art and rule numbers.
 
 ## Make a new campus in 4 steps
 
@@ -22,7 +22,7 @@ places, events, clubs, internships, companies, the 11-turn narrative, art, sound
    - `rules`: Time Blocks per turn, starting stats, the SPI scale, the turn structure and the summer options. Change these here, not in the code.
    - `porTracks` / `porRoles`: your clubs and fests.
    - `art`: card ID → image path, relative to `artBase`. Cards without art get a coloured tile with an icon.
-   - `media.turnVideos` / `media.turnAmbience`: optional per-turn video (`.mp4`) or music (`.mp3`). These replace the generated visuals and audio for that turn, e.g. `"turnVideos": { "1": "media/orientation.mp4" }`.
+   - `media.turnVideos`: optional per-turn video (`.mp4`, played muted). (`media.turnAmbience` is ignored: the game has no sound.) These replace the generated visuals for that turn, e.g. `"turnVideos": { "1": "media/orientation.mp4" }`.
 4. Build the pack and add one line to `index.html`:
    ```
    node tools/build-pack.mjs <campus-id>
