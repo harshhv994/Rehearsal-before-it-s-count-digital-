@@ -13,6 +13,7 @@
   const app = document.getElementById('app');
   let game = null;
   const ui = { screen: 'title', setup: null, manIdx: 0, tab: 'projects', revealed: null, keep: null, justDrew: false, reportAnim: null, placeIdx: 0, placeAnim: null, porFilter: 'reachable' };
+  ui.mult = +localStorage.getItem('campusSim.mult') || 1; ui.plan = [];
 
   // ---------- helpers ----------
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -288,7 +289,7 @@
           <div class="node ${t.turn < game.turn ? 'past' : t.turn === game.turn ? 'now' : ''} ${t.type !== 'academic' ? 'special' : ''}" title="${esc(pk.narrative[t.turn - 1].title)}">
             <div class="dot">${icon(t)}</div><div class="lbl">${esc(pk.narrative[t.turn - 1].label || '')}</div>
           </div>`).join('')}</div>
-        ${game.players.length > 1 ? `<div class="chips">${game.players.map((p, i) => `<button class="chip ${game.stage === 'player' && i === game.current ? 'on' : ''}" style="--pc:${p.color}" data-a="peek" data-i="${i}" title="See ${esc(p.name)}'s dashboard"><div class="av" style="background:${p.color}33">${p.avatar}</div><span>${esc(p.name)}${p.bot ? ' 🤖' : ''}</span></button>`).join('')}</div>` : ''}
+        ${game.players.length > 1 && !(game.table && game.stage === 'player' && Table.isTogether(game)) ? `<div class="chips">${game.players.map((p, i) => `<button class="chip ${game.stage === 'player' && i === game.current ? 'on' : ''}" style="--pc:${p.color}" data-a="peek" data-i="${i}" title="See ${esc(p.name)}'s dashboard"><div class="av" style="background:${p.color}33">${p.avatar}</div><span>${esc(p.name)}${p.bot ? ' 🤖' : ''}</span></button>`).join('')}</div>` : ''}
         <div class="top-tools">
           <button class="icon-btn" data-a="help" title="Rules">❓</button>
           <button class="icon-btn" data-a="menu" title="Menu">☰</button>
@@ -331,9 +332,22 @@
   }
   const phaseName = ph => ({ friction: 'Friction', maintenance: 'Friends', opportunity: 'Opportunities', action: 'Campus', report: 'Report card', interlude: 'Interlude', summer: 'Summer', done: 'Done' }[ph] || '');
 
+  // One panel at a time, chosen by tabs. Left alone, it shows what matters now: your grade while it is your move,
+  // the live feed while you wait for the others.
   function rightPanel(p) {
-    if (game.table && game.stage === 'player' && Table.isTogether(game)) return liveFeed() + rightPanelBase(p);
-    return rightPanelBase(p);
+    const live = !!(game.table && game.stage === 'player' && Table.isTogether(game));
+    const academic = E.turnInfo(game).type === 'academic';
+    const tabs = [live && ['live', '📣', 'Live'], academic && ['grade', '🎓', 'Grade'], ['people', '🤝', 'People'], ['story', '📖', 'Story']].filter(Boolean);
+    const mine = live && Table.canAct(game, viewerIndex()) && !p.bot;
+    const auto = live && !mine ? 'live' : academic ? 'grade' : live ? 'live' : 'people';
+    const tab = tabs.some(t => t[0] === ui.rtab) ? ui.rtab : auto;
+    const feedN = live ? game.table.feed.filter(e => e.turn === game.turn).length : 0;
+    if (tab === 'live') ui.liveSeen = feedN;
+    const unread = live && tab !== 'live' ? Math.max(0, feedN - (ui.liveSeen || 0)) : 0;
+    const body = tab === 'live' ? liveFeed() : tab === 'grade' ? gradePanel(p) : tab === 'people' ? peoplePanel(p) : storyPanel(p);
+    return `<div class="rtabs">${tabs.map(([k, ic, nm]) => `<button class="${k === tab ? 'on' : ''}" data-a="rtab" data-v="${k}" title="${nm}">${ic} ${nm}${k === 'live' && unread ? `<i class="dot">${Math.min(unread, 9)}</i>` : ''}</button>`).join('')}</div>
+      <div class="rbody">${body}</div>
+      ${ui.rtab && ui.rtab !== auto ? '<button class="rtab-auto" data-a="rtab" data-v="">↺ Show what matters now</button>' : ''}`;
   }
   // Relative grading, live: everyone's Study this semester and what it would be worth on today's curve.
   function curvePanel(p) {
@@ -344,16 +358,21 @@
     return `<div class="sec"><h4>The curve <span>batch avg ${mean}</span></h4><div class="curve">${rows.sort((a, b) => b.st - a.st).map(r => `<div class="${r.q === p ? 'me' : ''}" style="--pc:${r.q.color}"><span>${r.q.avatar} ${esc(r.q === p ? 'You' : r.q.name)}${r.done ? ' ✓' : ''}</span><span>${r.st}</span>${arrow(r.pv.curve)}</div>`).join('')}</div>
       <div class="curve-note">${band}+ Study above the average: +1 SPI. ${band}+ below: −1. Final when everyone has finished.</div></div>`;
   }
-  function rightPanelBase(p) {
-    const t = E.turnInfo(game);
+  function gradePanel(p) {
     const scale = game.pack.rules.spiScale; const cur = E.spiFor(game, p.stats.Study);
     const nextT = [...scale].reverse().find(s => s.min > p.stats.Study);
-    const prog = E.friendProgress(game, p).filter(x => x.need > 0);
+    const need = nextT ? nextT.min - p.stats.Study : 0;
     return `
-      ${t.type === 'academic' ? `<div class="sec"><h4>SPI target <span>${p.stats.Study} pts</span></h4><div class="spi-meter">${[...scale].reverse().map(s => `<div class="${s.spi === cur ? 'cur' : p.stats.Study >= s.min ? 'reached' : ''} ${nextT && s.min === nextT.min ? 'next' : ''}"><span>${s.min}+ study</span><span>SPI ${s.spi}</span></div>`).join('')}</div></div>` : ''}
-      ${t.type === 'academic' ? curvePanel(p) : ''}
-      <div class="sec"><h4>People you could meet</h4><div class="prog">${prog.map(x => `<div class="${x.open ? '' : 'locked'}" title="${x.open ? '' : 'Not around yet'}"><span>${esc(x.friend.name)}</span><span style="color:var(--dim)">@ ${esc(E.card(game, x.friend.trigger).name)}</span><span class="pips">${Array.from({ length: x.need }, (_, i) => `<i class="${i < x.have ? 'f' : ''}"></i>`).join('')}</span></div>`).join('') || '<div style="color:var(--dim)">Everyone is already in your network.</div>'}</div></div>
-      <div class="sec"><h4>Your story so far</h4><div class="log">${p.log.slice(0, 14).map(l => `<div class="${l.tone}"><span style="color:var(--dim)">T${l.turn}</span> ${esc(l.text)}</div>`).join('') || '<div>Day one. Everything is possible.</div>'}</div></div>`;
+      <div class="next-grade">${nextT ? `<b>${need}</b> more Study for <b>SPI ${nextT.spi}</b>` : '<b>Top grade</b> secured 🌟'}</div>
+      <div class="sec"><h4>SPI target <span>${p.stats.Study} pts</span></h4><div class="spi-meter">${[...scale].reverse().map(s => `<div class="${s.spi === cur ? 'cur' : p.stats.Study >= s.min ? 'reached' : ''} ${nextT && s.min === nextT.min ? 'next' : ''}"><span>${s.min}+ study</span><span>SPI ${s.spi}</span></div>`).join('')}</div></div>
+      ${curvePanel(p)}`;
+  }
+  function peoplePanel(p) {
+    const prog = E.friendProgress(game, p).filter(x => x.need > 0);
+    return `<div class="sec"><h4>People you could meet</h4><div class="prog">${prog.map(x => `<div class="${x.open ? '' : 'locked'}" title="${x.open ? '' : 'Not around yet'}"><span>${esc(x.friend.name)}</span><span style="color:var(--dim)">@ ${esc(E.card(game, x.friend.trigger).name)}</span><span class="pips">${Array.from({ length: x.need }, (_, i) => `<i class="${i < x.have ? 'f' : ''}"></i>`).join('')}</span></div>`).join('') || '<div style="color:var(--dim)">Everyone is already in your network.</div>'}</div></div>`;
+  }
+  function storyPanel(p) {
+    return `<div class="sec"><h4>Your story so far</h4><div class="log">${p.log.slice(0, 14).map(l => `<div class="${l.tone}"><span style="color:var(--dim)">T${l.turn}</span> ${esc(l.text)}</div>`).join('') || '<div>Day one. Everything is possible.</div>'}</div></div>`;
   }
 
   // ================= PHASES =================
@@ -484,6 +503,7 @@
     return head('Phase 5 · Action', 'Spend your semester', 'Visit places on campus. Going back to the same place again and again is how you meet people.',
       `<button class="btn primary" data-a="end-sem">End semester ▶</button>`) + `
       <div class="blocks-big" style="margin-bottom:16px"><span class="n">${p.blocks}</span><div class="blocks" style="flex:1">${Array.from({ length: game.pack.rules.timeBlocksPerTurn }, (_, i) => `<i class="${i >= p.blocks ? 'spent' : ''}"></i>`).join('')}</div></div>
+      ${planBar(p, game.current)}
       <div class="zones">${Object.entries(byZone).map(([z, locs]) => `
         <div class="zone" style="--zc:${zones[z]?.color || '#888'}"><h5>${zones[z]?.icon || '📍'} ${esc(z)}</h5>
           <div class="locs">${locs.sort((a, b) => a.unlock - b.unlock).map(l => locTile(p, l, sem, zones[z]?.color)).join('')}</div>
@@ -880,7 +900,7 @@
     return `<div class="tstrip">${game.players.map((p, i) => {
       const done = (Table.RANK[p.phase] ?? 4) >= 4;
       const st = done ? '✅ done' : a === i ? (p.bot ? '🤔 moving…' : i === v ? '🎯 your move' : '🎯 their move') : Table.waiting(game, i) ? '⏳ waiting' : p.bot ? '🤔 thinking…' : '✍️ deciding';
-      return `<button class="ts ${a === i ? 'on' : ''} ${i === v ? 'me' : ''}" style="--pc:${p.color}" data-a="peek" data-i="${i}" title="See ${esc(p.name)}'s dashboard"><span class="av">${p.avatar}</span><span class="ts-b"><b>${esc(p.name)}${p.bot ? ' 🤖' : ''}</b><small>${t.type === 'academic' ? `${phaseName(p.phase)} · ⏱${p.blocks}` : phaseName(p.phase)} · ${st}</small><span class="ts-last">${last[i] ? esc(last[i].text.slice(p.name.length + 1)) : '&nbsp;'}</span></span></button>`;
+      return `<button class="ts ${a === i ? 'on' : ''} ${i === v ? 'me' : ''}" style="--pc:${p.color}" data-a="peek" data-i="${i}" title="See ${esc(p.name)}'s dashboard"><span class="av">${p.avatar}</span><span class="ts-b"><b>${esc(p.name)}${p.bot ? ' 🤖' : ''}</b><small>${t.type === 'academic' ? `${phaseName(p.phase)} · ⏱${p.blocks}` : phaseName(p.phase)} · ${st}</small></span>${last[i] ? `<span class="ts-last">${esc(last[i].text.slice(p.name.length + 1))}</span>` : ''}</button>`;
     }).join('')}${speed}</div>`;
   }
 
@@ -901,6 +921,7 @@
     const mine = !spectator && Table.canAct(game, i);
     return `<div class="board-hud">${spectator ? spectatorBanner() : bannerFor(i)}
         ${!spectator && p.phase === 'action' ? `<button class="btn primary" data-a="end-sem" ${mine ? '' : 'disabled'}>End semester ▶</button>` : ''}</div>
+      ${spectator ? '' : planBar(p, i)}
       <div class="board-slot"></div>
       ${spectator ? '' : `<div class="react-row"><span>React:</span>${['👏', '🔥', '😂', '☕', '😴'].map(e => `<button data-a="react" data-v="${e}">${e}</button>`).join('')}</div>`}`;
   }
@@ -979,6 +1000,7 @@
   function scheduleTable() {
     if (ui.tTimer || !game || game.stage !== 'player' || !Table.isTogether(game) || ui.screen !== 'game') return;
     const due = Table.dueBot(game);
+    if (due == null) maybeRunPlan();
     if (due == null) {
       if (Table.allDone(game) && game.players.every(p => p.bot)) ui.tTimer = setTimeout(() => { ui.tTimer = null; if (game && Table.allDone(game)) A['table-next'](); }, ui.botSpeed === 'instant' ? 300 : 3000);
       return;
@@ -1002,6 +1024,7 @@
     const b = app.querySelector('.tbanner'); if (b) b.outerHTML = p.bot ? spectatorBanner() : bannerFor(i);
     const r = app.querySelector('.side.right'); if (r) r.innerHTML = rightPanel(p);
     const d = app.querySelector('.side:not(.right)'); if (d) d.innerHTML = dashboard(p);
+    const pb = app.querySelector('.plan-bar'); if (pb) pb.outerHTML = planBar(p, i);
     const mine = !p.bot && Table.canAct(game, i);
     const w = app.querySelector('.twrap'); if (w) w.classList.toggle('not-my-turn', !mine);
     const es = app.querySelector('[data-a="end-sem"]'); if (es) es.disabled = !mine;
@@ -1033,6 +1056,78 @@
       const bots = game.players.map((q, j) => q.bot ? j : -1).filter(j => j >= 0);
       if (bots.length) setTimeout(() => b.say(pick(bots), pick(['👏👏', 'Nice one!', 'Teach me your ways 🙏'])), 1300);
     }
+  }
+
+  // ================= VISIT MOMENTS & PLANS =================
+  // A visit gets a short, silent moment: the place's photo, one line of its story, and what it did to you.
+  function visitMoment(res) {
+    const l = res.card; if (!l) return;
+    const slot = app.querySelector('.board-slot'); const r = slot ? slot.getBoundingClientRect() : { left: innerWidth / 2 - 160, top: 90, width: 320 };
+    document.querySelectorAll('.vmoment').forEach(x => x.remove());
+    const line = (l.flavor || '').split(/(?<=[.!?])\s/)[0];
+    const chip = d => { const bad = d.key === 'Stress' ? d.amount > 0 : d.amount < 0; return `<span class="${bad ? 'bad' : 'good'}">${d.amount > 0 ? '+' : '−'}${Math.abs(d.amount)} ${d.key}</span>`; };
+    const el = document.createElement('div'); el.className = 'vmoment';
+    el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + 14) + 'px';
+    el.innerHTML = `${l.art ? `<div class="vm-art" style="background-image:url('${l.art}')"></div>` : `<div class="vm-art vm-icon">${l.icon || '📍'}</div>`}
+      <div class="vm-b"><b>${esc(l.name)}</b><i>${esc(line)}</i><div class="vm-d">${(res.deltas || []).map(chip).join('')}</div></div>`;
+    document.body.appendChild(el);
+    setTimeout(() => el.classList.add('out'), ui.plan && ui.plan.length ? 1100 : 2000);
+    setTimeout(() => el.remove(), ui.plan && ui.plan.length ? 1500 : 2400);
+  }
+  // Your places this semester and last, for "repeat last semester" (kept on the table in a together game).
+  const visitStore = () => game.table ? (game.table.visits || (game.table.visits = {})) : (ui.cvisits || (ui.cvisits = {}));
+  function logVisit(i, id) {
+    const v = visitStore(); const cur = v[i];
+    if (!cur || cur.turn !== game.turn) v[i] = { turn: game.turn, ids: [], last: cur ? (cur.turn !== game.turn ? cur : cur.last) : null };
+    v[i].ids.push(id);
+  }
+  function lastSemester(i) {
+    const v = visitStore()[i]; if (!v) return null;
+    return v.turn === game.turn ? v.last : v;
+  }
+  const multOf = () => ui.mult || 1;
+  function planBar(p, i) {
+    if (p.bot || p.phase !== 'action') return '<div class="plan-bar" hidden></div>';
+    const plan = ui.plan || []; const groups = [];
+    for (const id of plan) { const g = groups[groups.length - 1]; if (g && g.id === id) g.n++; else groups.push({ id, n: 1 }); }
+    const last = lastSemester(i); const mine = ui.planOwner === i;
+    return `<div class="plan-bar">
+      <span class="pb-l">Per click</span><span class="seg pb-mult">${[1, 2, 3].map(n => `<button class="${multOf() === n ? 'on' : ''}" data-a="mult" data-v="${n}" title="Key ${n}">×${n}</button>`).join('')}</span>
+      ${plan.length && mine ? `<span class="pb-plan">Next: ${groups.slice(0, 5).map(g => `<b>${esc(E.card(game, g.id).name.split(/[ /(]/)[0])}${g.n > 1 ? ' ×' + g.n : ''}</b>`).join(' → ')}${groups.length > 5 ? ' …' : ''}</span><button class="pb-x" data-a="plan-clear" title="Esc">✕ Stop</button>`
+        : last && last.ids.length && !(visitStore()[i] && visitStore()[i].turn === game.turn && visitStore()[i].ids.length) ? `<button class="pb-rep" data-a="plan-repeat" title="Key R">↻ Same as last semester <small>(${last.ids.length} visits)</small></button>` : '<span class="pb-hint">Keys: 1 2 3 · R repeat · Esc stop</span>'}
+    </div>`;
+  }
+  // Plays your queued visits, one each time it is your move (the table still takes turns).
+  function runPlan() {
+    ui.planTimer = null;
+    if (!game || game.stage !== 'player' || !ui.plan || !ui.plan.length) return;
+    const i = ui.planOwner; const p = game.players[i];
+    if (!p || p.phase !== 'action') { ui.plan = []; return; }
+    if (Table.isTogether(game) && !Table.canAct(game, i)) return;
+    if (document.querySelector('.overlay')) { ui.planTimer = setTimeout(runPlan, 700); return; }   // a new friend, a confirm: wait for it
+    const id = ui.plan[0]; const chk = E.canVisit(game, id, p);
+    if (!chk.ok) { ui.plan = []; toast(`Plan stopped: ${chk.reason || 'cannot go there now'}`); return partialOrRender(); }
+    ui.plan.shift(); doVisit(i, id, null);
+  }
+  function maybeRunPlan() {
+    if (ui.planTimer || !ui.plan || !ui.plan.length || !game || game.stage !== 'player') return;
+    const i = ui.planOwner; if (Table.isTogether(game) && !Table.canAct(game, i)) return;
+    ui.planTimer = setTimeout(runPlan, 650);
+  }
+  function partialOrRender() { if (Table.isTogether(game) && ui.tLastKey === viewKey()) { partialRefresh(); scheduleTable(); } else render(); }
+  function doVisit(i, id, el) {
+    const r = el ? el.getBoundingClientRect() : null; const pt = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+    const together = Table.isTogether(game);
+    const res = together ? Table.act(game, i, () => E.visit(game, id)) : run(() => E.visit(game, id));
+    if (!res.ok) { ui.plan = []; S.play('blocked'); toast(res.reason); return false; }
+    logVisit(i, id); save(); render(); visitMoment(res); feedback(res, pt || undefined); if (res.ev) animateEvent(res.ev);
+    if (res.newFriends && res.newFriends.length) setTimeout(() => res.newFriends.forEach(showNewFriend), 900);   // the plan waits while the card is open
+    if (!together) maybeRunPlan();
+    return true;
+  }
+  function queue(i, id, n) {
+    if (ui.planOwner !== i) ui.plan = [];
+    ui.planOwner = i; ui.plan = (ui.plan || []).concat(Array(n).fill(id));
   }
 
   // ================= ACTIONS =================
@@ -1097,26 +1192,35 @@
     },
     'to-action'() { const r = run(() => E.toAction(game), { kind: 'pass', text: 'is done drafting' }); if (r && r.ok === false) { S.play('blocked'); return toast(r.reason); } S.play('whoosh'); save(); render(); },
     visit(d, el) {
-      const r = el.getBoundingClientRect(); const pt = { x: r.left + r.width / 2, y: r.top + 30 };
-      const res = run(() => E.visit(game, d.id)); if (!res.ok) { S.play('blocked'); return toast(res.reason); }
-      save(); render(); feedback(res, pt); FX.burst(pt, game.pack.zones[res.card.zone]?.color || '#fff', 10);
-      if (res.newFriends.length) setTimeout(() => res.newFriends.forEach(showNewFriend), 600);
+      const i = game.current; const n = multOf();
+      ui.plan = []; queue(i, d.id, n - 1);
+      if (doVisit(i, d.id, el) && el) { const r = el.getBoundingClientRect(); FX.burst({ x: r.left + r.width / 2, y: r.top + 30 }, game.pack.zones[E.card(game, d.id).zone]?.color || '#fff', 10); }
     },
     'end-sem'() {
-      const p = E.current(game);
+      const p = E.current(game); ui.plan = [];
       const go = () => { const r = run(() => E.endAction(game), { kind: 'report', text: r => `wrapped up the semester (SPI ${(r.raw ?? r.spi).toFixed(1)})` }); if (r && r.ok === false) { S.play('blocked'); return toast(r.reason); } save(); render(); if (r && r.ev) animateEvent(r.ev); };
       p.blocks > 0 ? confirmModal(`You still have <b>${p.blocks} Time Block${p.blocks > 1 ? 's' : ''}</b>. Unspent time is lost when the semester ends.`, go) : go();
     },
     'table-next'() { if (!game || !Table.allDone(game)) return; Table.finish(game); S.play('page'); ui.tLastKey = null; save(); render(); },
     tvisit(d, el) {
-      const i = game.current;
-      if (!Table.canAct(game, i)) { S.play('blocked'); return toast(game.players[i].phase === 'action' ? 'Wait for your move — the others are moving.' : 'You are not out on campus yet.'); }
-      const r = el.getBoundingClientRect(); const pt = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      const res = Table.act(game, i, () => E.visit(game, d.id));
-      if (!res.ok) { S.play('blocked'); return toast(res.reason); }
-      save(); render(); feedback(res, pt); if (res.ev) animateEvent(res.ev);
-      if (res.newFriends && res.newFriends.length) setTimeout(() => res.newFriends.forEach(showNewFriend), 900);
+      const i = game.current; const p = game.players[i]; const n = multOf();
+      if (p.bot || p.phase !== 'action') { S.play('blocked'); return toast('You are not out on campus yet.'); }
+      const chk = E.canVisit(game, d.id, p); if (!chk.ok) { S.play('blocked'); return toast(chk.reason); }
+      if (!Table.canAct(game, i)) {      // not your move yet: it goes in your plan and plays when your move comes
+        queue(i, d.id, n); toast(`Planned: ${E.card(game, d.id).name}${n > 1 ? ' ×' + n : ''}. It plays when it's your move.`); return partialOrRender();
+      }
+      ui.plan = []; queue(i, d.id, n - 1); doVisit(i, d.id, el);
     },
+    mult(d) { ui.mult = +d.v; localStorage.setItem('campusSim.mult', d.v); partialOrRender(); },
+    'plan-clear'() { ui.plan = []; if (ui.planTimer) clearTimeout(ui.planTimer); ui.planTimer = null; partialOrRender(); },
+    'plan-repeat'() {
+      const i = game.current; const last = lastSemester(i); if (!last) return;
+      const open = new Set(E.boardLocations(game).map(l => l.id)); const ids = last.ids.filter(id => open.has(id));
+      if (!ids.length) return toast('None of last semester\'s places are open now.');
+      ui.plan = []; queue(i, ids[0], 0); ui.plan = ids.slice(); ui.planOwner = i;
+      toast(`Replaying last semester: ${ids.length} visits. Press Esc or ✕ Stop to take over.`); maybeRunPlan(); partialOrRender();
+    },
+    rtab({ v }) { ui.rtab = v || null; const r = app.querySelector('.side.right'); if (r && game) r.innerHTML = rightPanel(game.players[game.current] || E.current(game)); },
     tdeck() {
       const p = game.players[game.current];
       if (p.bot || p.phase !== 'friction') { S.play('blocked'); return toast('The Life Happens deck is drawn during the Friction phase.'); }
@@ -1175,6 +1279,13 @@
     const fn = A[t.dataset.a]; if (fn) fn(t.dataset, t);
   });
   document.body.addEventListener('click', e => { const t = e.target.closest('.overlay [data-a]'); if (t && !app.contains(t) && A[t.dataset.a]) A[t.dataset.a](t.dataset, t); });
+  document.addEventListener('keydown', e => {
+    if (!game || ui.screen !== 'game' || game.stage !== 'player' || e.ctrlKey || e.metaKey || e.altKey || (e.target.matches && e.target.matches('input,textarea,select')) || document.querySelector('.overlay')) return;
+    const i = Table.isTogether(game) ? viewerIndex() : game.current; const p = game.players[i]; if (!p || p.bot || p.phase !== 'action') return;
+    if (['1', '2', '3'].includes(e.key)) { A.mult({ v: e.key }); e.preventDefault(); }
+    else if (e.key === 'r' || e.key === 'R') { game.current = i; A['plan-repeat'](); }
+    else if (e.key === 'Escape' && ui.plan && ui.plan.length) A['plan-clear']();
+  });
   app.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.flip[data-a]')) { e.preventDefault(); e.target.click(); } });
   app.addEventListener('input', e => {
     const t = e.target;

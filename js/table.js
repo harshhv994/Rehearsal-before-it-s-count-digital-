@@ -31,6 +31,7 @@
       turn: game.turn, order: Array.from({ length: n }, (_, k) => (k + first) % n),
       seat: { opportunity: 0, action: 0 }, pos: Array(n).fill(null), met: [],
       feed: (game.table && game.table.feed) || [], seq: (game.table && game.table.seq) || 0,
+      visits: (game.table && game.table.visits) || {},   // each player's places, per semester (the UI's "repeat last semester")
     };
     game.current = focus(game) ?? 0;
   }
