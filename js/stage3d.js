@@ -40,19 +40,22 @@ const Stage3D = (() => {
 
     // ----- renderer, scene, lights -----
     const renderer = new T.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+    // Draw on demand: a frame is drawn only when something changed (camera, an animation, a texture arriving).
+    // Glowing "you can go here" pulses are drawn at a low frame rate. Idle, the table costs nothing.
+    let dirty = 2; let shadowsDirty = true; const wake = () => { dirty = Math.max(dirty, 1); };
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     const scene = new T.Scene(); scene.background = new T.Color(0x120d0a); scene.fog = new T.Fog(0x120d0a, 260, 560);
     const camera = new T.PerspectiveCamera(38, 1, 1, 1200);
     scene.add(new T.HemisphereLight(0xfff0dc, 0x2a1c12, 1.1));
     const sun = new T.DirectionalLight(0xffe0b0, 2.4); sun.position.set(70, 160, 90); sun.castShadow = true;
-    Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 110, bottom: -110, near: 10, far: 420 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.4;
+    Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 110, bottom: -110, near: 10, far: 420 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.4;
     scene.add(sun);
     const lamp = new T.PointLight(0xffc27a, 900, 260, 1.6); lamp.position.set(-40, 70, 40); scene.add(lamp);
 
     const loader = new T.TextureLoader();
-    const tex = (c) => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
+    const tex = (c) => { wake(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
     const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     const imgCache = {};
     function withImage(url, cb) {
@@ -127,7 +130,7 @@ const Stage3D = (() => {
       body.position.y = h / 2; body.castShadow = body.receiveShadow = true; body.userData = { type: 'loc', id: l.id }; grp.add(body); pickables.push(body);
       const parapet = new T.Mesh(new T.BoxGeometry(s + 0.7, 0.5, s + 0.7), roofMat); parapet.position.y = h + 0.25; parapet.castShadow = true; parapet.userData = body.userData; grp.add(parapet); pickables.push(parapet);
       const artMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
-      if (l.art) { const t = loader.load(l.art); t.colorSpace = T.SRGBColorSpace; artMat.map = t; } else artMat.color = col;
+      if (l.art) { const t = loader.load(l.art, wake); t.colorSpace = T.SRGBColorSpace; artMat.map = t; } else artMat.color = col;
       const art = new T.Mesh(new T.PlaneGeometry(s * 0.8, s * 0.8), artMat); art.rotation.x = -Math.PI / 2; art.position.y = h + 0.52; art.receiveShadow = true; art.userData = body.userData; grp.add(art); pickables.push(art);
       const name = label(l.name, { scale: 12 }); name.position.y = h + 4.2; grp.add(name);
       const badge = label('', { w: 256, h: 80, font: 'bold 40px system-ui', bg: 'rgba(124,58,237,.9)', scale: 4.6 }); badge.position.set(0, h + 7.4, 0); badge.visible = false; grp.add(badge);
@@ -184,7 +187,7 @@ const Stage3D = (() => {
         for (const w of words) { if (g.measureText(line + ' ' + w).width > 270 && line) { lines.push(line); line = w; } else line = line ? line + ' ' + w : w; } lines.push(line);
         lines.slice(0, 2).forEach((ln, k) => g.fillText(ln, 150, y + k * 34));
         g.strokeStyle = col; g.lineWidth = 10; g.strokeRect(5, 5, 290, 410);
-        t.needsUpdate = true;
+        t.needsUpdate = true; wake();
       };
       paint(null); withImage(c.art, paint);
       return (cardTexCache[c.id] = t);
@@ -262,7 +265,7 @@ const Stage3D = (() => {
 
     // ----- tweens & camera -----
     const tweens = [];
-    const tween = (dur, upd, done) => tweens.push({ t0: performance.now(), dur, upd, done });
+    const tween = (dur, upd, done) => { shadowsDirty = true; wake(); tweens.push({ t0: performance.now(), dur, upd, done }); };
     const PRESET = {
       overview: { tx: 0, ty: 0, tz: 6, dist: 158, pol: 0.8, az: 0 },
       campus: { tx: 0, ty: 0, tz: 2, dist: 128, pol: 0.74, az: 0 },
@@ -275,12 +278,12 @@ const Stage3D = (() => {
       camera.position.set(cam.tx + cam.dist * sp * Math.sin(cam.az), cam.ty + cam.dist * Math.cos(cam.pol), cam.tz + cam.dist * sp * Math.cos(cam.az));
       camera.lookAt(cam.tx, cam.ty, cam.tz);
     }
-    function view(name) { if (!PRESET[name]) return; viewName = name; Object.assign(goal, PRESET[name]); }
+    function view(name) { if (!PRESET[name]) return; wake(); viewName = name; Object.assign(goal, PRESET[name]); }
     function resize() {
       const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
       renderer.setSize(w, h, false); camera.aspect = w / h;
       if (inset > 0) camera.setViewOffset(w, h, 0, Math.round(inset / 2), w, h); else camera.clearViewOffset();
-      camera.updateProjectionMatrix();
+      camera.updateProjectionMatrix(); dirty = 2;
     }
     function setInset(px) { if (Math.abs(px - inset) < 2) return; inset = px; resize(); }
     new ResizeObserver(resize).observe(el);
@@ -292,12 +295,12 @@ const Stage3D = (() => {
       ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(pickables, false)[0]; return h ? h.object.userData : null;
     }
     let drag = null; let hoverId = null;
-    canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, az: goal.az, pol: goal.pol, moved: false }; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointerdown', e => { wake(); drag = { x: e.clientX, y: e.clientY, az: goal.az, pol: goal.pol, moved: false }; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener('pointermove', e => {
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-        drag.moved = true; el.classList.add('dragging'); tipEl.classList.remove('on');
+        drag.moved = true; wake(); el.classList.add('dragging'); tipEl.classList.remove('on');
         goal.az = drag.az - dx * 0.006; goal.pol = Math.max(0.12, Math.min(1.32, drag.pol - dy * 0.005));
         cam.az = goal.az; cam.pol = goal.pol; return;
       }
@@ -308,7 +311,7 @@ const Stage3D = (() => {
         tipEl.innerHTML = u.type === 'loc' ? tip(u.id) : u.type === 'deck' ? '<b>🎲 Life Happens deck</b>Click to draw your Friction card when it is your Friction phase.' : u.type === 'opp' ? '<b>⭐ Opportunity deck</b>Projects, positions and internships fly from here to whoever drafts them.' : `<b>${game.players[u.i].avatar} ${game.players[u.i].name}'s mat</b>Click to see their full dashboard.`;
         tipEl.classList.add('on'); tipEl.style.left = Math.min(e.clientX - r.left + 16, r.width - 280) + 'px'; tipEl.style.top = Math.min(e.clientY - r.top + 16, r.height - 170) + 'px';
       } else tipEl.classList.remove('on');
-      hoverId = id;
+      if (hoverId !== id) wake(); hoverId = id;
     });
     canvas.addEventListener('pointerup', e => {
       const d = drag; drag = null; el.classList.remove('dragging'); if (!d || d.moved) return;
@@ -316,10 +319,10 @@ const Stage3D = (() => {
       const pt = { getBoundingClientRect: () => ({ left: e.clientX, top: e.clientY, width: 0, height: 0 }) };
       if (u.type === 'loc' && onPick) onPick(u.id, pt); else if (u.type === 'deck' && onDeck) onDeck(); else if (u.type === 'mat' && onMat) onMat(u.i);
     });
-    canvas.addEventListener('pointerleave', () => { tipEl.classList.remove('on'); hoverId = null; });
-    canvas.addEventListener('wheel', e => { e.preventDefault(); goal.dist = Math.max(45, Math.min(300, goal.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+    canvas.addEventListener('pointerleave', () => { tipEl.classList.remove('on'); if (hoverId) wake(); hoverId = null; });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); wake(); goal.dist = Math.max(45, Math.min(300, goal.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
     el.querySelector('.cam3').addEventListener('click', e => {
-      const k = e.target.dataset.cam; if (!k) return;
+      const k = e.target.dataset.cam; if (!k) return; wake();
       if (k === 'left') goal.az -= Math.PI / 4; if (k === 'right') goal.az += Math.PI / 4;
       if (k === 'top') goal.pol = goal.pol > 0.35 ? 0.14 : PRESET[viewName].pol;
       if (k === 'in') goal.dist = Math.max(45, goal.dist * 0.85); if (k === 'out') goal.dist = Math.min(300, goal.dist / 0.85);
@@ -328,8 +331,8 @@ const Stage3D = (() => {
 
     // ----- speech bubbles (HTML, projected) -----
     const bubbles = game.players.map(() => { const d = document.createElement('div'); d.className = 'bub3'; ov.appendChild(d); return { d, until: 0 }; });
-    function say(i, text, ms = 2600) { const b = bubbles[i]; if (!b) return; b.d.textContent = text; b.until = performance.now() + ms; b.d.classList.add('on'); }
-    function pulse(id) { const b = buildings[id]; if (!b) return; b.flash = performance.now(); }
+    function say(i, text, ms = 2600) { const b = bubbles[i]; if (!b) return; b.d.textContent = text; b.until = performance.now() + ms; b.d.classList.add('on'); wake(); }
+    function pulse(id) { const b = buildings[id]; if (!b) return; b.flash = performance.now(); wake(); }
     function hop() {}
 
     // ----- state → scene -----
@@ -356,7 +359,7 @@ const Stage3D = (() => {
       m.position.copy(local); m.rotation.y = rotY; mt.g.add(m); return m;
     }
     function update(gm, { viewer = 0, canMove = false, actor = null, labels = [], deckActive = false } = {}) {
-      game = gm; viewerIdx = viewer ?? 0;
+      game = gm; viewerIdx = viewer ?? 0; wake(); shadowsDirty = true;
       const sem = game.stage === 'player' ? Engine.semester(game) : 99; const vp = game.players[viewerIdx];
       const academic = game.stage === 'player' && Engine.isAcademic(game);
       // buildings
@@ -451,24 +454,36 @@ const Stage3D = (() => {
     }
 
     // ----- loop -----
-    let running = false; let disposed = false; let last = performance.now();
+    let running = false; let disposed = false; let last = performance.now(); let lastDraw = 0; let frames = 0;
     function frame(now) {
       if (!el.isConnected || disposed) { running = false; return; }
+      requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const f = 1 - Math.exp(-dt * 5);
-      for (const k of ['tx', 'ty', 'tz', 'dist', 'pol', 'az']) cam[k] += (goal[k] - cam[k]) * f;
+      let moving = false;
+      for (const k of ['tx', 'ty', 'tz', 'dist', 'pol', 'az']) { const d = goal[k] - cam[k]; if (Math.abs(d) > 1e-3) { cam[k] += d * f; moving = true; } else cam[k] = goal[k]; }
+      let growing = false; for (const b of Object.values(buildings)) if (Math.abs(b.kGoal - b.k) > 1e-3 || (b.flash && now - b.flash < 700)) { growing = true; break; }
+      const glowing = fricDeck.userData.active || pawns.some(pw => pw.isActor) || Object.values(buildings).some(b => b.can);
+      const bubbling = bubbles.some(b => b.d.classList.contains('on'));
+      const busy = dirty > 0 || moving || growing || tweens.length > 0;
+      // idle except for glow pulses (and speech bubbles fading out): ~11 frames a second is plenty
+      if (!busy && !((glowing || bubbling) && now - lastDraw > 90)) return;
+      if (now - lastDraw < 15) return;     // at most ~60 frames a second, even on 120/165 Hz laptop screens
+      lastDraw = now; if (dirty > 0) dirty--;
+      if (growing || tweens.length) shadowsDirty = true;
       placeCamera();
       for (let k = tweens.length - 1; k >= 0; k--) { const tw = tweens[k]; const e = Math.min(1, (now - tw.t0) / tw.dur); tw.upd(e); if (e >= 1) { tweens.splice(k, 1); tw.done && tw.done(); } }
       const pul = 0.5 + 0.5 * Math.sin(now / 260);
       for (const b of Object.values(buildings)) {
-        b.k += (b.kGoal - b.k) * f; b.body.scale.y = b.k; b.body.position.y = b.h * b.k / 2; b.art.position.y = b.h * b.k + 0.52;
+        b.k = Math.abs(b.kGoal - b.k) > 1e-3 ? b.k + (b.kGoal - b.k) * f : b.kGoal; b.body.scale.y = b.k; b.body.position.y = b.h * b.k / 2; b.art.position.y = b.h * b.k + 0.52;
         b.grp.children[1].position.y = b.h * b.k + 0.25; b.name.position.y = b.h * b.k + 4.2; b.badge.position.y = b.h * b.k + 7.4;
         const flash = b.flash ? Math.max(0, 1 - (now - b.flash) / 700) : 0;
         b.roofMat.emissiveIntensity = Math.max(b.can ? 0.25 + pul * 0.55 : 0, flash * 1.4, hoverId === b.loc.id ? 0.3 : 0);
       }
       fricDeck.material[2].emissiveIntensity = fricDeck.userData.active ? 0.2 + pul * 0.6 : 0;
       for (const pw of pawns) if (pw.isActor) { const s = 1 + pul * 0.35; pw.ring.scale.set(s, s, 1); pw.ring.material.opacity = 0.95 - pul * 0.5; }
-      renderer.render(scene, camera);
+      if (shadowsDirty) { renderer.shadowMap.needsUpdate = true; shadowsDirty = false; }
+      renderer.render(scene, camera); frames++;
       // bubbles
       const w = el.clientWidth, h = el.clientHeight;
       bubbles.forEach((b, i) => {
@@ -478,12 +493,11 @@ const Stage3D = (() => {
         if (v3.z > 1) { b.d.style.display = 'none'; return; }
         b.d.style.display = ''; b.d.style.left = ((v3.x + 1) / 2 * w) + 'px'; b.d.style.top = ((1 - v3.y) / 2 * h) + 'px';
       });
-      requestAnimationFrame(frame);
     }
     function dispose() { disposed = true; el.remove(); try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }
-    function start() { if (running || disposed) return; running = true; last = performance.now(); resize(); requestAnimationFrame(frame); }
+    function start() { if (running || disposed) return; running = true; dirty = 2; last = performance.now(); resize(); requestAnimationFrame(frame); }
     placeCamera();
-    return { el, update, say, pulse, hop, view, setInset, start, dispose, get viewName() { return viewName; } };
+    return { el, update, say, pulse, hop, view, setInset, start, dispose, get frames() { return frames; }, get viewName() { return viewName; } };
   }
 
   function mount(stage, slot) {
